@@ -22,7 +22,7 @@ final class MockContainer {
     let reachabilityService: any ReachabilityServiceProtocol = StubReachabilityService()
     let profileService: StubProfileService = StubProfileService()
     
-    init() {
+    init(empty: Bool = false) {
         addressLookupService = AddressLookupService(locationManager: locationManager)
         
         do {
@@ -38,7 +38,9 @@ final class MockContainer {
             
             // Must seed the main Space (and other mock data) before constructing
             // AppContainer, which resolves the main space synchronously at init time.
-            try AppContainer.insertMockData(modelContext: mockModelContext)
+            if !empty {
+                try AppContainer.insertMockData(modelContext: mockModelContext)
+            }
             
             self.appContainer = AppContainer(modelContext: mockModelContext,
                                              appContext: AppContext(),

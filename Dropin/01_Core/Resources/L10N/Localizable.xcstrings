@@ -9376,6 +9376,50 @@
         }
       }
     },
+    "place_filter_view.category.placeholder.body" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Categories describe what a place is, like Restaurant or Museum. A place can have one."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las categorías describen qué es un lugar, como Restaurante o Museo. Un lugar puede tener una."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les catégories décrivent ce qu'est un lieu, comme Restaurant ou Musée. Un lieu peut en avoir une."
+          }
+        }
+      }
+    },
+    "place_filter_view.category.placeholder.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No categories yet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aún no hay categorías"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune catégorie pour l'instant"
+          }
+        }
+      }
+    },
     "place_filter_view.category.subtitle" : {
       "localizations" : {
         "en" : {
@@ -9528,6 +9572,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sélectionnez des tags pour filtrer"
+          }
+        }
+      }
+    },
+    "place_filter_view.tag.placeholder.body" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tags add details, like To try or Terrace. A place can have several."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las etiquetas añaden detalles, como Por probar o Terraza. Un lugar puede tener varias."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les tags ajoutent des détails, comme À tester ou Terrasse. Un lieu peut en avoir plusieurs."
+          }
+        }
+      }
+    },
+    "place_filter_view.tag.placeholder.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No tags yet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aún no hay etiquetas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun tag pour l'instant"
           }
         }
       }
