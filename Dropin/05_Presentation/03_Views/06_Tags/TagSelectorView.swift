@@ -77,9 +77,13 @@ struct TagSelectorView: View {
     // MARK: - Subviews
     private var headerView: some View {
         ZStack {
-            Text("tag_selector.header")
-                .textStyle(.bodySemibold)
-                .frame(maxWidth: .infinity)
+            VStack(spacing: 5) {
+                Text("tag_selector.header")
+                    .textStyle(.bodySemibold)
+                    .frame(maxWidth: .infinity)
+                Text("tag_selector.description")
+                    .textStyle(.caption, color: .textSecondary)
+            }
             HStack {
                 Spacer()
                 TextButton(text: "common.done", action: { dismiss() } )

@@ -108,7 +108,10 @@ import MapKit
     }
     
     func getSuggestedCategory() async {
-        guard let poiCategory = poiCategory else { return }
+        guard let poiCategory = poiCategory else {
+            Log.debug("No POI have no suggestedCategoryName")
+            return
+        }
         do {
             if let matching = try await suggestCategoryForAppleCategory(appleCategoryDisplayName: poiCategory.displayName) {
                 // A matching category is found
@@ -120,5 +123,6 @@ import MapKit
         } catch {
             // Just ignore it
         }
+        Log.debug("suggestedCategoryName = \(suggestedCategoryName)")
     }
 }

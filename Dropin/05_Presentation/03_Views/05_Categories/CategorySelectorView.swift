@@ -57,7 +57,7 @@ struct CategorySelectorView: View {
         VStack(spacing: 6) {
             Text("category_selector.header")
                 .textStyle(.bodySemibold)
-            Text("category_selector.hint")
+            Text("category_selector.description")
                 .textStyle(.caption, color: .textSecondary)
         }
         .frame(maxWidth: .infinity)

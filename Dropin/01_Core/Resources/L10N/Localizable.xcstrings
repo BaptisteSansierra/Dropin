@@ -2396,6 +2396,29 @@
         }
       }
     },
+    "category_selector.description" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One per place. It sets the pin's color and icon."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Una por lugar. Define el color y el icono de la chincheta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une par lieu. Elle définit la couleur et l'icône du repère."
+          }
+        }
+      }
+    },
     "category_selector.header" : {
       "comment" : "Category selector, new-UI centered nav-style title",
       "extractionState" : "manual",
@@ -2416,30 +2439,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Catégorie"
-          }
-        }
-      }
-    },
-    "category_selector.hint" : {
-      "comment" : "Category selector, new-UI caption under the title",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A place belongs to one category."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Un lugar pertenece a una sola categoría."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un lieu appartient à une seule catégorie."
           }
         }
       }
@@ -5419,6 +5418,28 @@
         }
       }
     },
+    "create_place.category.placeholder" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What kind of place it is, like Restaurant or Museum."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qué tipo de lugar es, como Restaurante o Museo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le type de lieu, comme Restaurant ou Musée."
+          }
+        }
+      }
+    },
     "create_place.create" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5506,6 +5527,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sauver ce lieu"
+          }
+        }
+      }
+    },
+    "create_place.tag.placeholder" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extra details, like **To try** or **Terrace**. Add as many as you like."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Detalles extra, como **Por probar** o **Terraza**. Añade tantas como quieras."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des détails en plus, comme **À tester** ou **Terrasse**. Ajoutez-en autant que vous voulez."
           }
         }
       }
@@ -13310,6 +13354,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les tags"
+          }
+        }
+      }
+    },
+    "tag_selector.description" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add as many as you like."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Añade tantas como quieras."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoutez-en autant que vous voulez."
           }
         }
       }

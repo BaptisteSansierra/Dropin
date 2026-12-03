@@ -90,10 +90,10 @@ struct PlaceCreateQuickView: View {
     // MARK: - Subviews
     private var detailsView: some View {
         VStack {
-            tagsView
+            categoriesView
                 .padding(.horizontal, 20)
             detailsSeparatorView
-            categoriesView
+            tagsView
                 .padding(.horizontal, 20)
         }
         .padding(.vertical, 10)
@@ -116,7 +116,7 @@ struct PlaceCreateQuickView: View {
     private var tagsView: some View {
         if place.tags.isEmpty {
             emptyTagsView
-                .frame(height: 40)
+                //.frame(height: 40)
         } else {
             filledTagsView
                 .frame(height: 40)
@@ -128,11 +128,25 @@ struct PlaceCreateQuickView: View {
             Image(systemName: "tag")
                 .textStyle(.subheadline, color: .textSecondary)
                 .padding(.trailing)
-            Text("common.tags")
-                .textStyle(.subheadline, color: .textSecondary)
+            VStack(spacing: 0) {
+                Text("common.tags")
+                    .textStyle(.subheadline, color: .textSecondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text("create_place.tag.placeholder")
+                    .textStyle(.caption, color: .textTertiary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .multilineTextAlignment(.leading)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.7)
+                    .padding(.top, 5)
+            }
             Spacer()
             TextButton(text: "common.add", action: editTags)
                 .accessibilityIdentifier(AccessibilityID.QuickCreate.addTags)
+        }
+        .contentShape(Rectangle())
+        .onTapGesture {
+            editTags()
         }
     }
     
@@ -156,6 +170,10 @@ struct PlaceCreateQuickView: View {
             .scrollIndicators(.hidden)
             TextButton(text: "common.edit", action: editTags)
         }
+        .contentShape(Rectangle())
+        .onTapGesture {
+            editTags()
+        }
     }
 
     @ViewBuilder
@@ -174,13 +192,27 @@ struct PlaceCreateQuickView: View {
                 Image(systemName: "folder")
                     .textStyle(.subheadline, color: .textSecondary)
                     .padding(.trailing)
-                Text("common.category")
-                    .textStyle(.subheadline, color: .textSecondary)
+                VStack(spacing: 0) {
+                    Text("common.category")
+                        .textStyle(.subheadline, color: .textSecondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Text("create_place.category.placeholder")
+                        .textStyle(.caption, color: .textTertiary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .multilineTextAlignment(.leading)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.7)
+                        .padding(.top, 5)
+                }
                 Spacer()
                 TextButton(text: "common.choose", action: editCategory)
                     .accessibilityIdentifier(AccessibilityID.QuickCreate.chooseCategory)
             }
-            .frame(height: 40)
+            //.frame(height: 40)
+            .contentShape(Rectangle())
+            .onTapGesture {
+                editCategory()
+            }
 
             if let suggested = viewModel.suggestedCategoryName, place.category == nil {
                 HStack {
@@ -224,6 +256,10 @@ struct PlaceCreateQuickView: View {
                 .padding(.trailing, -10)
             Spacer()
             TextButton(text: "common.change", action: editCategory)
+        }
+        .contentShape(Rectangle())
+        .onTapGesture {
+            editCategory()
         }
     }
 
@@ -282,11 +318,17 @@ struct PlaceCreateQuickView: View {
 }
 
 #if DEBUG
+
+import MapKit
+
 struct MockPlaceCreateQuickView: View {
     var mock: MockContainer
     @State var place: PlaceUIModel
     @State var present: Bool = false
     @State var result: PlaceCreateQuickView.Result = .none
+
+    //var suggested: MKPointOfInterestCategory? = .amusementPark
+    var suggested: MKPointOfInterestCategory? = nil
 
     var body: some View {
         MainButton(text: "go") {
@@ -296,7 +338,7 @@ struct MockPlaceCreateQuickView: View {
         .sheet(isPresented: $present) {
             mock.appContainer.createPlaceCreateQuickView(place: place,
                                                          result: $result,
-                                                         poiCategory: .amusementPark)
+                                                         poiCategory: suggested)
                 .presentationDetents([PlaceCreateQuickView.sheetHeight])
                 .presentationDragIndicator(.visible)
         }
@@ -308,6 +350,8 @@ struct MockPlaceCreateQuickView: View {
     init() {
         let mock = MockContainer()
         self.mock = mock
+        
+        #if false
         // Get a place with plenty of tags
         let places = mock.getAllPlaceUIModel().sorted(by: { p1, p2 in
             p1.tags.count > p2.tags.count
@@ -316,6 +360,9 @@ struct MockPlaceCreateQuickView: View {
         //    print("PLACE \(p.name) has \(p.tags.count) tags")
         //}
         place = places[0]
+        #endif
+        // Create an empty place
+        place = PlaceUIModel(name: nil, coordinates: .zero, address: nil)
     }
 }
 
