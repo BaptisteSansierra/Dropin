@@ -32,6 +32,8 @@ struct CategoryCreateView: View {
     @State private var markerPlaceholderColor: Color
     @State private var markerPlaceholderFont: Font
     @State private var presentColorPicker: Bool = false
+    /// Vertical mode proposed colors, the first one is the default
+    @State private var paletteColors: [Color]
     
     @Binding private var actionTrigger: Bool
 
@@ -51,7 +53,9 @@ struct CategoryCreateView: View {
         self.existing = existing
         self.onCreate = onCreate
         self._actionTrigger = actionTrigger
-        _createdCategoryColor = State(initialValue: Color.random())
+        let palette = ColorPalette.swatches(count: 6)
+        _paletteColors = State(initialValue: palette)
+        _createdCategoryColor = State(initialValue: displayMode == .vertical ? palette[0] : ColorPalette.random())
         markerPlaceholderOpacity = markerPlaceholderOpacityDefault
         markerPlaceholderColor = markerPlaceholderColorDefault
         markerPlaceholderFont = markerPlaceholderFontDefault
@@ -133,9 +137,7 @@ struct CategoryCreateView: View {
             // Color & Icon
             VStack(spacing: 0) {
                 HStack {
-                    Text("common.color")
-                        .textStyle(.stringFieldContent)
-                    Spacer()
+                    PaletteSwatchRow(colors: paletteColors, selection: $createdCategoryColor, followsSelection: true)
                     VStack {
                         SpectrumColorPicker(color: $createdCategoryColor,
                                             externalPickerTriggger: $presentColorPicker)
@@ -145,10 +147,6 @@ struct CategoryCreateView: View {
                 }
                 .padding(.horizontal, 10)
                 .frame(height: 45)
-                .contentShape(Rectangle())
-                .onTapGesture {
-                    presentColorPicker.toggle()
-                }
                 Rectangle()
                     .fill(.hairline)
                     .frame(height: 1)
@@ -238,7 +236,7 @@ struct CategoryCreateView: View {
                  createdCategoryIcon ?? Icon(rawValue: "sf:folder")!)
         isNameFieldFocused = false
         createdCategoryName = ""
-        createdCategoryColor = Color.random()
+        createdCategoryColor = displayMode == .vertical ? paletteColors[0] : ColorPalette.random()
         createdCategoryIcon = nil
     }
     

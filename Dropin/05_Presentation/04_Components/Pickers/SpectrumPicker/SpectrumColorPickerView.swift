@@ -81,13 +81,13 @@ struct SpectrumColorPickerView: View {
                 Text("common.saturation")
                     .textStyle(.body)
                 Slider(value: saturationBinding,
-                       in: 0...1,
-                       step: Self.saturationStep) {
+                       in: 0.06...1/*,
+                       step: Self.saturationStep*/) {
                     Text("common.saturation")
-                } minimumValueLabel: {
-                    Text(0, format: .number)
-                } maximumValueLabel: {
-                    Text(1, format: .number)
+                //} minimumValueLabel: {
+                //    Text(0, format: .number)
+                //} maximumValueLabel: {
+                //    Text(1, format: .number)
                 }
             }
             .tint(.dropinPrimary)
@@ -191,4 +191,10 @@ struct SpectrumColorPickerView: View {
         if h < 0 { h += 360 }
         return (h, s, l)
     }
+}
+
+#Preview {
+    @Previewable @State var color = Color.random()
+    
+    SpectrumColorPickerView(color: $color)
 }

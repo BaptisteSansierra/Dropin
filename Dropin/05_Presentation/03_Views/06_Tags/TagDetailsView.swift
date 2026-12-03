@@ -11,6 +11,8 @@ struct TagDetailsView: View {
     
     // MARK: - State & Bindings
     @State private var viewModel: TagDetailsViewModel
+    /// The current color, then proposed ones
+    @State private var paletteColors: [Color]
     
     // MARK: - Env
     @Environment(\.dismiss) private var dismiss
@@ -25,6 +27,7 @@ struct TagDetailsView: View {
     // MARK: - Init
     init(viewModel: TagDetailsViewModel) {
         self.viewModel = viewModel
+        _paletteColors = State(initialValue: [viewModel.tagColor] + ColorPalette.swatches(count: 5))
     }
     
     // MARK: - Body
@@ -130,12 +133,11 @@ struct TagDetailsView: View {
                     .frame(height: 45)
                     .padding(.horizontal)
                 HStack() {
-                    RoundedRectangle(cornerSize: 8)
-                        .fill(viewModel.tagColor)
-                        .frame(height: 25)
-                        .frame(width: 100)
-                        .padding(.leading, 30)
-                    Spacer()
+                    PaletteSwatchRow(colors: paletteColors, selection: $viewModel.tagColor, followsSelection: true) { color in
+                        viewModel.tag.color = color
+                        updateTag()
+                    }
+                    .padding(.leading, 30)
                     /*
                     ColorPicker(String(""), selection: $viewModel.tagColor, supportsOpacity: false)
                         .labelsHidden()

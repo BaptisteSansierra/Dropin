@@ -11,6 +11,8 @@ struct CategoryDetailsView: View {
     
     // MARK: - State & Bindings
     @State private var viewModel: CategoryDetailsViewModel
+    /// The current color, then proposed ones
+    @State private var paletteColors: [Color]
     
     // MARK: - Env
     @Environment(\.dismiss) private var dismiss
@@ -25,6 +27,7 @@ struct CategoryDetailsView: View {
     // MARK: - Init
     init(viewModel: CategoryDetailsViewModel) {
         self.viewModel = viewModel
+        _paletteColors = State(initialValue: [viewModel.categoryColor] + ColorPalette.swatches(count: 5))
     }
     
     // MARK: - Body
@@ -143,13 +146,11 @@ struct CategoryDetailsView: View {
                     .frame(height: 45)
                     .padding(.horizontal)
                 HStack() {
-                    RoundedRectangle(cornerSize: 8)
-                        .fill(viewModel.categoryColor)
-                        .stroke(.hairline)
-                        .frame(height: 25)
-                        .frame(width: 100)
-                        .padding(.leading, 30)
-                    Spacer()
+                    PaletteSwatchRow(colors: paletteColors, selection: $viewModel.categoryColor, followsSelection: true) { color in
+                        viewModel.category.color = color
+                        updateCategory()
+                    }
+                    .padding(.leading, 30)
                     SpectrumColorPicker(color: $viewModel.categoryColor, didEnd: {
                         // Update storage
                         updateCategory()

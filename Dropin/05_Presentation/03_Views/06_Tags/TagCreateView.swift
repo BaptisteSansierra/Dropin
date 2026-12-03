@@ -24,6 +24,8 @@ struct TagCreateView: View {
     @FocusState var isNameFieldFocused: Bool
     @State private var presentExistsAlert = false
     @State private var presentColorPicker: Bool = false
+    /// Vertical mode proposed colors, the first one is the default
+    @State private var paletteColors: [Color]
 
     // MARK: - Private properties
     private let displayMode: DisplayMode
@@ -39,7 +41,9 @@ struct TagCreateView: View {
         self.existing = existing
         self.onCreate = onCreate
         self._actionTrigger = actionTrigger
-        _createdTagColor = State(initialValue: Color.random())
+        let palette = ColorPalette.swatches(count: 6)
+        _paletteColors = State(initialValue: palette)
+        _createdTagColor = State(initialValue: displayMode == .vertical ? palette[0] : ColorPalette.random())
     }
     
     // MARK: - Body
@@ -108,9 +112,7 @@ struct TagCreateView: View {
             // Color & Icon
             VStack(spacing: 0) {
                 HStack {
-                    Text("common.color")
-                        .textStyle(.stringFieldContent)
-                    Spacer()
+                    PaletteSwatchRow(colors: paletteColors, selection: $createdTagColor, followsSelection: true)
                     VStack {
                         SpectrumColorPicker(color: $createdTagColor,
                                             externalPickerTriggger: $presentColorPicker)
@@ -120,10 +122,6 @@ struct TagCreateView: View {
                 }
                 .padding(.horizontal, 10)
                 .frame(height: 45)
-                .contentShape(Rectangle())
-                .onTapGesture {
-                    presentColorPicker.toggle()
-                }
             }
             .background {
                 RoundedRectangle(cornerRadius: 8)
@@ -169,7 +167,7 @@ struct TagCreateView: View {
         onCreate(createdTagName,
                  createdTagColor.hex)
         createdTagName = ""
-        createdTagColor = Color.random()
+        createdTagColor = displayMode == .vertical ? paletteColors[0] : ColorPalette.random()
         isNameFieldFocused = false
     }
     
