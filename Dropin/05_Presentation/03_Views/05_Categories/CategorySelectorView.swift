@@ -31,9 +31,18 @@ struct CategorySelectorView: View {
                 .padding(.horizontal, 20)
 
             ScrollView {
-                listView
-                    .padding(.horizontal, 18)
-                    .padding(.bottom, 12)
+                VStack(alignment: .leading, spacing: 18) {
+                    section(title: "category_selector.yours") {
+                        listView
+                    }
+                    if viewModel.showSuggestions && !viewModel.suggestions.isEmpty {
+                        section(title: "category_selector.suggestions") {
+                            suggestionsView
+                        }
+                    }
+                }
+                .padding(.horizontal, 18)
+                .padding(.bottom, 12)
             }
             .padding(.top, 16)
 
@@ -89,6 +98,26 @@ struct CategorySelectorView: View {
         .overlay {
             RoundedRectangle(cornerRadius: 14)
                 .stroke(.hairline, lineWidth: 1)
+        }
+    }
+
+    private var suggestionsView: some View {
+        FlowLayout(alignment: .leading) {
+            ForEach(viewModel.suggestions) { suggestion in
+                SuggestionChipView(name: suggestion.name, color: suggestion.color)
+                    .onTapGesture { createCategory(from: suggestion) }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func section<Content: View>(title: LocalizedStringKey,
+                                        @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 9) {
+            Text(title)
+                .textStyle(.formSectionTitle2)
+                .textCase(.uppercase)
+            content()
         }
     }
 
@@ -156,6 +185,16 @@ struct CategorySelectorView: View {
             dismiss()
         }
     }
+
+    /// Selected but the sheet stays open: the user may pick another one
+    private func createCategory(from suggestion: CategorySuggestion) {
+        Task {
+            let newCategory = try await viewModel.createCategory(name: suggestion.name,
+                                                                 color: suggestion.colorHex,
+                                                                 icon: suggestion.icon)
+            place.category = newCategory
+        }
+    }
 }
 
 #if DEBUG
@@ -165,10 +204,17 @@ struct MockCategorySelectorView: View {
     @State var present: Bool = false
 
     var body: some View {
-        MainButton(text: "go") {
-            present.toggle()
+        VStack {
+            if let c = place.category {
+                CategoryView(category: c)
+            } else {
+                Text(verbatim: "No category")
+            }
+            MainButton(text: "go") {
+                present.toggle()
+            }
+            .padding()
         }
-        .padding()
         .sheet(isPresented: $present) {
             mock.appContainer.createCategorySelectorView(place: place)
                 .presentationDetents([.medium, .large])
@@ -177,9 +223,14 @@ struct MockCategorySelectorView: View {
     }
 
     init() {
+        #if false
         let mock = MockContainer()
         self.mock = mock
         self.place = mock.getPlaceUIModel(0)
+        #endif
+        let mock = MockContainer(empty: true)
+        self.mock = mock
+        self.place = PlaceUIModel(name: "dummy", coordinates: .zero, address: nil)
     }
 }
 

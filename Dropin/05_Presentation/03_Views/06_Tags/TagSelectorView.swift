@@ -47,6 +47,14 @@ struct TagSelectorView: View {
                                 TagView(name: tag.name, color: tag.color, style: .unselected)
                                     .onTapGesture { addTag(tag) }
                             }
+                            if viewModel.showSuggestions {
+                                ForEach(viewModel.suggestions) { suggestion in
+                                    SuggestionChipView(name: suggestion.name, color: suggestion.color)
+                                        .onTapGesture {
+                                            createTag(name: suggestion.name, color: suggestion.colorHex)
+                                        }
+                                }
+                            }
                         }
                     }
                 }
@@ -133,10 +141,24 @@ struct MockTagSelectorView: View {
     @State var present: Bool = false
 
     var body: some View {
-        MainButton(text: "go") {
-            present.toggle()
+        VStack {
+            if place.tags.count > 0 {
+                FlowLayout(alignment: .leading) {
+                    let sortedTags = place.tags.sorted(by: { $0.name < $1.name && $0.createdAt < $1.createdAt })
+                    ForEach(sortedTags) { tag in
+                        TagView(name: tag.name, color: tag.color)
+                    }
+                }
+                .padding([.leading, .trailing, /*.bottom, .top*/])
+            } else {
+                Text(verbatim: "No tags")
+            }
+
+            MainButton(text: "go") {
+                present.toggle()
+            }
+            .padding()
         }
-        .padding()
         .sheet(isPresented: $present) {
             mock.appContainer.createTagSelectorView(place: place)
                 .presentationDetents([.medium, .large])
@@ -145,9 +167,14 @@ struct MockTagSelectorView: View {
     }
 
     init() {
+        #if false
         let mock = MockContainer()
         self.mock = mock
         self.place = mock.getPlaceUIModel(1)
+        #endif
+        let mock = MockContainer(empty: true)
+        self.mock = mock
+        self.place = PlaceUIModel(name: "dummy", coordinates: .zero, address: nil)
     }
 }
 

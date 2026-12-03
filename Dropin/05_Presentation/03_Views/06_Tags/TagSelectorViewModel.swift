@@ -13,6 +13,12 @@ import SwiftUI
     var placeTags = [TagUIModel]()
     var remainingTags = [TagUIModel]()
     var tags = [TagUIModel]()
+    /// Decided when the selector opens, so the chips don't vanish while picking suggestions
+    private(set) var showSuggestions = false
+    /// Suggestions the user doesn't have yet
+    var suggestions: [TagSuggestion] {
+        TagSuggestion.available(existingNames: tags.map(\.name))
+    }
     
     @ObservationIgnored private var appContainer: AppContainer
     @ObservationIgnored private var fetchTags: FetchTags
@@ -48,6 +54,7 @@ import SwiftUI
         tags = domainTags
             .filter { $0.isActive }
             .map { TagMapper.toUI($0) }
+        showSuggestions = tags.count < DropinApp.ui.suggestionThreshold
     }
 }
 

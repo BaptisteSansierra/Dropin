@@ -76,6 +76,8 @@ extension DropinApp {
             //static let width: Double = 200
         }
         static let addressPickerSheetHeight: CGFloat = 400
+        /// Selectors opened with this many categories (or tags) hide their suggestions
+        static let suggestionThreshold = 5
         //static let pinHeight: CGFloat = 36 // Height of the pins displayed on the map
     }
     struct storage {

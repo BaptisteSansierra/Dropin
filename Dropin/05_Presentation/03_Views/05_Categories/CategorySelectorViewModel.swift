@@ -11,6 +11,12 @@ import SwiftUI
 @Observable class CategorySelectorViewModel {
     
     var categories = [CategoryUIModel]()
+    /// Decided when the selector opens, so the section doesn't vanish while picking suggestions
+    private(set) var showSuggestions = false
+    /// Suggestions the user doesn't have yet
+    var suggestions: [CategorySuggestion] {
+        CategorySuggestion.available(existingNames: categories.map(\.name))
+    }
     
     @ObservationIgnored private var appContainer: AppContainer
     @ObservationIgnored private var fetchCategories: FetchCategories
@@ -39,5 +45,6 @@ import SwiftUI
         categories = domainCategories
             .filter { $0.isActive }
             .map { CategoryMapper.toUI($0) }
+        showSuggestions = categories.count < DropinApp.ui.suggestionThreshold
     }
 }
