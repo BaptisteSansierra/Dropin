@@ -17,6 +17,8 @@ import SwiftUI
     var groupToRemove: CategoryUIModel? = nil
     var presentCreateSheet: Bool = false
     var genericError: GenericError? = nil
+    /// The list (or its placeholder) shows once loaded
+    private(set) var isLoaded = false
 
     @ObservationIgnored private var appContainer: AppContainer
     @ObservationIgnored private var fetchCategoriesWithCount: FetchCategoriesWithCount
@@ -92,6 +94,7 @@ import SwiftUI
             let result = try await fetchCategoriesWithCount()
             let items = result.map { CategoryMapper.toUI($0, placeCount: $1) }
             categories = items
+            isLoaded = true
         } catch is CancellationError {
         } catch {
             genericError = .fetchDatabase(error)

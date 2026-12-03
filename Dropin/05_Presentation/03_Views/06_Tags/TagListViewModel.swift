@@ -17,6 +17,8 @@ import SwiftUI
     var tagToRemove: TagUIModel? = nil
     var presentCreateSheet: Bool = false
     var genericError: GenericError? = nil
+    /// The list (or its placeholder) shows once loaded
+    private(set) var isLoaded = false
 
     @ObservationIgnored private var appContainer: AppContainer
     @ObservationIgnored private var fetchTagsWithCount: FetchTagsWithCount
@@ -92,6 +94,7 @@ import SwiftUI
             let items = result
                 .map { TagMapper.toUI($0, placeCount: $1) }
             tags = items
+            isLoaded = true
         } catch is CancellationError {
         } catch {
             genericError = .fetchDatabase(error)

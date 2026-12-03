@@ -38,32 +38,12 @@ struct CategoryListView: View {
             ZStack {
                 Color.backgroundPrimary
                     .ignoresSafeArea()
-                ScrollView {
-                    LazyVStack(spacing: 0) {
-                        ForEach(Array(activeCategories.enumerated()), id: \.offset) { idx, category in
-                            groupRow(category)
-                                .frame(height: 65)
-                                .padding(.horizontal)
-                            Rectangle()
-                                .fill(.hairline)
-                                .frame(height: 1)
-                                .opacity(idx == activeCategories.count - 1 ? 0 : 1)
-                                .padding(.leading)
-                        }
+                if viewModel.isLoaded {
+                    if activeCategories.isEmpty {
+                        emptyView
+                    } else {
+                        listView
                     }
-                    .background {
-                        RoundedRectangle(cornerRadius: 14)
-                            .fill(.surface1)
-                            .stroke(.hairline)
-                    }
-                    .padding(.top, 20)
-                }
-                .padding(.horizontal)
-                .scrollIndicators(.hidden)
-            }
-            .overlay {
-                if activeCategories.isEmpty {
-                    placeholderView
                 }
             }
             .navigationTitle("common.categories")
@@ -109,11 +89,50 @@ struct CategoryListView: View {
         }
     }
     
+    private var listView: some View {
+        ScrollView {
+            CategoryTagInfoCard(focus: .category, itemCount: activeCategories.count)
+                .padding(.top, 20)
+            LazyVStack(spacing: 0) {
+                ForEach(Array(activeCategories.enumerated()), id: \.offset) { idx, category in
+                    groupRow(category)
+                        .frame(height: 65)
+                        .padding(.horizontal)
+                    Rectangle()
+                        .fill(.hairline)
+                        .frame(height: 1)
+                        .opacity(idx == activeCategories.count - 1 ? 0 : 1)
+                        .padding(.leading)
+                }
+            }
+            .background {
+                RoundedRectangle(cornerRadius: 14)
+                    .fill(.surface1)
+                    .stroke(.hairline)
+            }
+            .padding(.top, 20)
+        }
+        .padding(.horizontal)
+        .scrollIndicators(.hidden)
+    }
+
+    private var emptyView: some View {
+        VStack(spacing: 0) {
+            CategoryTagInfoCard(focus: .category, itemCount: 0)
+                .padding(.top, 20)
+            placeholderView
+        }
+        .padding(.horizontal)
+    }
+
     var placeholderView: some View {
-        ContentUnavailableView {
-            Label("placeholder.no_categories.title", systemImage: "folder")
-        } description: {
-            Text("placeholder.no_categories.body")
+        VStack {
+            ContentUnavailableView {
+                Label("placeholder.no_categories.title", systemImage: "folder")
+            }
+            MainButton(text: "common.create") {
+                viewModel.presentCreateSheet = true
+            }
         }
     }
 
@@ -212,7 +231,7 @@ struct MockCategoryListView: View {
     }
     
     init() {
-        let mock = MockContainer()
+        let mock = MockContainer(empty: true)
         self.mock = mock
     }
 }

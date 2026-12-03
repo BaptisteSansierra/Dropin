@@ -55,32 +55,12 @@ struct TagListView: View {
             ZStack {
                 Color.backgroundPrimary
                     .ignoresSafeArea()
-                ScrollView {
-                    LazyVStack(spacing: 0) {
-                        ForEach(Array(activeTags.enumerated()), id: \.offset) { idx, tag in
-                            tagRow(tag)
-                                .frame(height: 55)
-                                .padding(.horizontal)
-                            Rectangle()
-                                .fill(.hairline)
-                                .frame(height: 1)
-                                .opacity(idx == activeTags.count - 1 ? 0 : 1)
-                                .padding(.leading)
-                        }
+                if viewModel.isLoaded {
+                    if activeTags.isEmpty {
+                        emptyView
+                    } else {
+                        listView
                     }
-                    .background {
-                        RoundedRectangle(cornerRadius: 14)
-                            .fill(.surface1)
-                            .stroke(.hairline)
-                    }
-                    .padding(.top, 20)
-                }
-                .padding(.horizontal)
-                .scrollIndicators(.hidden)
-            }
-            .overlay {
-                if activeTags.isEmpty {
-                    placeholderView
                 }
             }
             .navigationTitle("common.tags")
@@ -126,11 +106,50 @@ struct TagListView: View {
         }
     }
     
+    private var listView: some View {
+        ScrollView {
+            CategoryTagInfoCard(focus: .tag, itemCount: activeTags.count)
+                .padding(.top, 20)
+            LazyVStack(spacing: 0) {
+                ForEach(Array(activeTags.enumerated()), id: \.offset) { idx, tag in
+                    tagRow(tag)
+                        .frame(height: 55)
+                        .padding(.horizontal)
+                    Rectangle()
+                        .fill(.hairline)
+                        .frame(height: 1)
+                        .opacity(idx == activeTags.count - 1 ? 0 : 1)
+                        .padding(.leading)
+                }
+            }
+            .background {
+                RoundedRectangle(cornerRadius: 14)
+                    .fill(.surface1)
+                    .stroke(.hairline)
+            }
+            .padding(.top, 20)
+        }
+        .padding(.horizontal)
+        .scrollIndicators(.hidden)
+    }
+
+    private var emptyView: some View {
+        VStack(spacing: 0) {
+            CategoryTagInfoCard(focus: .tag, itemCount: 0)
+                .padding(.top, 20)
+            placeholderView
+        }
+        .padding(.horizontal)
+    }
+
     private var placeholderView: some View {
-        ContentUnavailableView {
-            Label("placeholder.no_tags.title", systemImage: "tag")
-        } description: {
-            Text("placeholder.no_tags.body")
+        VStack {
+            ContentUnavailableView {
+                Label("placeholder.no_tags.title", systemImage: "tag")
+            }
+            MainButton(text: "common.create") {
+                viewModel.presentCreateSheet = true
+            }
         }
     }
     
@@ -218,7 +237,7 @@ struct MockTagListView: View {
     }
     
     init() {
-        let mock = MockContainer()
+        let mock = MockContainer(empty: true)
         self.mock = mock
     }
 }
