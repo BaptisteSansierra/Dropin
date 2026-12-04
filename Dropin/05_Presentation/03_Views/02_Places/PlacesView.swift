@@ -189,24 +189,24 @@ struct PlacesView: View {
                 
                 HStack {
                     Spacer()
-                    Button {
+                    ZStack(alignment: .center) {
+                        Circle()
+                            .fill(.surface1)
+                            .frame(width: 55)
+                            .shadow(color: .dropinPrimary.opacity(0.4),
+                                    radius: 10)
+                        Circle()
+                            .fill(.dropinPrimary)
+                            .frame(width: 47)
+                        Image(systemName: "plus")
+                            .textStyle(.bodyBold, color: .surface1)
+                            // + becomes x while the add place menu is displayed
+                            .rotationEffect(.degrees(viewModel.showingCreatePlaceMenu ? 45 : 0))
+                            .animation(.spring(duration: 0.3), value: viewModel.showingCreatePlaceMenu)
+                    }
+                    .contentShape(Circle())
+                    .onTapGesture {
                         viewModel.showingCreatePlaceMenu.toggle()
-                    } label: {
-                        ZStack(alignment: .center) {
-                            Circle()
-                                .fill(.surface1)
-                                .frame(width: 55)
-                                .shadow(color: .dropinPrimary.opacity(0.4),
-                                        radius: 10)
-                            Circle()
-                                .fill(.dropinPrimary)
-                                .frame(width: 47)
-                            Image(systemName: "plus")
-                                .textStyle(.bodyBold, color: .surface1)
-                                // + becomes x while the add place menu is displayed
-                                .rotationEffect(.degrees(viewModel.showingCreatePlaceMenu ? 45 : 0))
-                                .animation(.spring(duration: 0.3), value: viewModel.showingCreatePlaceMenu)
-                        }
                     }
                     Spacer()
                 }
