@@ -33,6 +33,7 @@ struct App_SyncService {
                            localImageRepo: localImageRepo,
                            localProfileRepo: localProfileRepo,
                            localSpaceRepo: localSpaceRepo,
+                           localGeneralRepo: MockGeneralRepository(),
                            remotePlaceRepo: remotePlaceRepo,
                            remoteCategoryRepo: remoteCategoryRepo,
                            remoteTagRepo: remoteTagRepo,

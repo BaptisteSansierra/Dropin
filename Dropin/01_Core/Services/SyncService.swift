@@ -76,6 +76,9 @@ final class SyncService: SyncServiceProtocol, SyncServicePausableProtocol, Reach
     // In-flight `syncAll` work, tracked so `stop()` can cancel and await it.
     private var syncTask: Task<Void, Never>?
 
+    /// Pulled rows upserted between two yields of the main actor
+    private static let pullYieldInterval = 20
+
     // MARK: - Pending change accounting
     var pendingChangeCount: Int {
         dirtyPlaceIds.count
@@ -100,6 +103,7 @@ final class SyncService: SyncServiceProtocol, SyncServicePausableProtocol, Reach
     private let localImageRepo: any PlaceImageRepository
     private let localProfileRepo: any ProfileRepository
     private let localSpaceRepo: any SpaceRepository
+    private let saveContext: SaveContext
     private let remotePlaceRepo: any RemotePlaceRepository
     private let remoteCategoryRepo: any RemoteCategoryRepository
     private let remoteTagRepo: any RemoteTagRepository
@@ -123,6 +127,7 @@ final class SyncService: SyncServiceProtocol, SyncServicePausableProtocol, Reach
          localImageRepo: any PlaceImageRepository,
          localProfileRepo: any ProfileRepository,
          localSpaceRepo: any SpaceRepository,
+         localGeneralRepo: any GeneralRepository,
          remotePlaceRepo: any RemotePlaceRepository,
          remoteCategoryRepo: any RemoteCategoryRepository,
          remoteTagRepo: any RemoteTagRepository,
@@ -137,6 +142,7 @@ final class SyncService: SyncServiceProtocol, SyncServicePausableProtocol, Reach
         self.localImageRepo = localImageRepo
         self.localProfileRepo = localProfileRepo
         self.localSpaceRepo = localSpaceRepo
+        self.saveContext = SaveContext(repository: localGeneralRepo)
         self.remotePlaceRepo = remotePlaceRepo
         self.remoteCategoryRepo = remoteCategoryRepo
         self.remoteTagRepo = remoteTagRepo
@@ -495,15 +501,20 @@ final class SyncService: SyncServiceProtocol, SyncServicePausableProtocol, Reach
             // Never over a local change not pushed yet (e.g. the display name set at sign-in, before the
             // sync starts): the push below sends it, the next pull brings it back
             if let profile, !dirtyProfile { try await localProfileRepo.upsert(profile) }
-            for space in spaces {
+            // The pull runs on the main actor: rows are saved once per table (not per row),
+            // and the loops yield regularly so a big pull doesn't hang the UI
+            for (index, space) in spaces.enumerated() {
+                await yieldIfNeeded(index)
                 do {
-                    try await localSpaceRepo.upsert(space, shouldSave: true)
+                    try await localSpaceRepo.upsert(space, shouldSave: false)
                 } catch {
                     assertNoBug(error)
                     Log.error("SyncService: pull upsert failed for space \(space.id) (\(space.name)): \(error)")
                 }
             }
-            for tag in tags {
+            await savePulled("spaces")
+            for (index, tag) in tags.enumerated() {
+                await yieldIfNeeded(index)
                 do {
                     // Pulled rows aren't necessarily in the currently active
                     // so the tag's own spaceId (from the remote row) must drive the insert branch
@@ -513,31 +524,35 @@ final class SyncService: SyncServiceProtocol, SyncServicePausableProtocol, Reach
                         Log.error("SyncService: pulled tag \(tag.id) has no spaceId — dropping")
                         continue
                     }
-                    try await upsertTagInSpace(tag, spaceId: spaceId, shouldSave: true)
+                    try await upsertTagInSpace(tag, spaceId: spaceId, shouldSave: false)
                 } catch {
                     assertNoBug(error)
                     Log.error("SyncService: pull upsert failed for tag \(tag.id) (\(tag.name)): \(error)")
                 }
             }
-            for category in categories {
+            await savePulled("tags")
+            for (index, category) in categories.enumerated() {
+                await yieldIfNeeded(index)
                 do {
                     guard let spaceId = category.spaceId else {
                         Log.error("SyncService: pulled category \(category.id) has no spaceId — dropping")
                         continue
                     }
-                    try await upsertCategoryInSpace(category, spaceId: spaceId, shouldSave: true)
+                    try await upsertCategoryInSpace(category, spaceId: spaceId, shouldSave: false)
                 } catch {
                     assertNoBug(error)
                     Log.error("SyncService: pull upsert failed for category \(category.id) (\(category.name)): \(error)")
                 }
             }
-            for place in places {
+            await savePulled("categories")
+            for (index, place) in places.enumerated() {
+                await yieldIfNeeded(index)
                 do {
                     guard let spaceId = place.spaceId else {
                         Log.error("SyncService: pulled place \(place.id) has no spaceId — dropping")
                         continue
                     }
-                    try await upsertPlaceInSpace(place, spaceId: spaceId, shouldSave: true)
+                    try await upsertPlaceInSpace(place, spaceId: spaceId, shouldSave: false)
                     // A place synced down without an address (e.g. created offline on
                     // another device) gets backfilled here rather than waiting for it
                     // to be displayed.
@@ -547,6 +562,7 @@ final class SyncService: SyncServiceProtocol, SyncServicePausableProtocol, Reach
                     Log.error("SyncService: pull upsert failed for place \(place.id) (\(place.name)): \(error)")
                 }
             }
+            await savePulled("places")
 
             // lazy PlaceImageLoader: this doesn't download bytes anymore, only inserts metadata stubs.
             await pullImages(since: since)
@@ -557,6 +573,22 @@ final class SyncService: SyncServiceProtocol, SyncServicePausableProtocol, Reach
         } catch {
             assertNoBug(error)
             Log.error("SyncService: pull failed: \(error)")
+        }
+    }
+
+    /// Lets the main actor process other work (UI, events) every `pullYieldInterval` rows
+    private func yieldIfNeeded(_ index: Int) async {
+        guard index > 0, index.isMultiple(of: Self.pullYieldInterval) else { return }
+        await Task.yield()
+    }
+
+    /// One save per pulled table. A failure is logged like a failing row, the pull goes on
+    private func savePulled(_ table: String) async {
+        do {
+            try await saveContext()
+        } catch {
+            assertNoBug(error)
+            Log.error("SyncService: pull save failed for \(table): \(error)")
         }
     }
 

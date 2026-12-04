@@ -189,8 +189,9 @@ public final class PlaceRepositoryImpl: PlaceRepository {
     }
     
     private func linkTags(sdPlace: PlaceRecord, domainPlace: Place) async throws {
+        // Relationship writes are costly (inverse update, observation), only write actual changes
         guard domainPlace.tags.count > 0 else {
-            sdPlace.tags = []
+            if !sdPlace.tags.isEmpty { sdPlace.tags = [] }
             return
         }
         let tagIdentifiers = Set(domainPlace.tags.map { $0.id }) // Ensure no duplicates
@@ -209,12 +210,15 @@ public final class PlaceRepositoryImpl: PlaceRepository {
         if sdTags.count > tagIdentifiers.count {
             throw DataError.duplicate(msg: "found \(sdTags.count) TagRecords when looking for \(tagIdentifiers.count) ids : \(tagIdentifiers)")
         }
-        sdPlace.tags = sdTags
+        if Set(sdPlace.tags.map(\.identifier)) != Set(sdTags.map(\.identifier)) {
+            sdPlace.tags = sdTags
+        }
     }
     
     private func linkCategory(sdPlace: PlaceRecord, domainPlace: Place) async throws {
+        // Same as linkTags, only write actual changes
         guard let category = domainPlace.category else {
-            sdPlace.category = nil
+            if sdPlace.category != nil { sdPlace.category = nil }
             return
         }
         let categoryId = category.id
@@ -227,13 +231,15 @@ public final class PlaceRepositoryImpl: PlaceRepository {
             // locally (deleted, tombstone skipped) shouldn't fail the whole
             // place — just drop the dangling reference.
             Log.debug("linkCategory: place \(sdPlace.name) references category \(category.id) no longer available locally — dropping")
-            sdPlace.category = nil
+            if sdPlace.category != nil { sdPlace.category = nil }
             return
         }
         guard sdCategories.count < 2 else {
             throw DataError.duplicate(msg: "found \(sdCategories.count) CategoryRecords with id \(category.id)")
         }
-        sdPlace.category = sdCategory
+        if sdPlace.category?.identifier != sdCategory.identifier {
+            sdPlace.category = sdCategory
+        }
     }
 }
 
