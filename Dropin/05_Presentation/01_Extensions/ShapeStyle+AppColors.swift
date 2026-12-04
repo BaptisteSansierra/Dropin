@@ -41,7 +41,14 @@ extension ShapeStyle where Self == Color {
     static var info: Color {
         Color(light: infoLight, dark: infoDark)
     }
-    
+
+    // muted amber, for tips icons
+    static var tipAccentLight: Color { Color(rgba: "#B5794F") }
+    static var tipAccentDark: Color  { Color(rgba: "#D9A06B") }
+    static var tipAccent: Color {
+        Color(light: tipAccentLight, dark: tipAccentDark)
+    }
+
     // MARK: - Texts
     static var textPrimary: Color { Color(light: dark1, dark: light1) }
     static var textSecondary: Color { Color(light: dark2, dark: Color(rgba: "#C7BCA5")) }

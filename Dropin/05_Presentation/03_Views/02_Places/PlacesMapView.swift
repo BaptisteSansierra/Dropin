@@ -9,6 +9,7 @@ import SwiftUI
 import MapKit
 import CoreLocation
 import SheetOverlay
+import TipKit
 
 struct PlacesMapView: View {
     
@@ -25,6 +26,8 @@ struct PlacesMapView: View {
 
     @Environment(RootView.ActionBus.self) private var actionBus
     @Environment(AppSettings.self) private var appSettings
+    
+    @AppStorage(DropinApp.userDefaultsKeys.longPressLearned) private var longPressLearned = false
 
     // MARK: - Properties
     private var places: () -> [PlaceUIModel]
@@ -68,7 +71,8 @@ struct PlacesMapView: View {
         GeometryReader { proxy in
             
             ZStack(alignment: .top) {
-                creationDialogPlaceholderView
+                // Replaced by addPlaceMenuOverlay
+                //creationDialogPlaceholderView
                 
                 // Map with bottom inset for card
                 PlacesMKMapVCR(config: viewModel.launchConfig,
@@ -97,6 +101,11 @@ struct PlacesMapView: View {
             }
         }
         .onAppear {
+            #if false
+            // Show the long press tip again
+            longPressLearned = false
+            #endif
+                        
             onAppearCallback()
         }
         .onReceive(actionBus.actionPublisher) { handleAction($0) }
@@ -105,6 +114,9 @@ struct PlacesMapView: View {
             isParentPresenting.toggle()
             viewModel.pickingAddress = false
         })
+        .onChange(of: isParentPresenting) { _, presenting in
+            if presenting { dismissMenu() }
+        }
         .onChange(of: viewModel.selectedApplePOI, { oldValue, newValue in
             // Wrap the Apple annotation to an identifiable object
             guard let poi = newValue else {
@@ -120,6 +132,9 @@ struct PlacesMapView: View {
         }
         .overlay {
             zoomOnUserOverlay
+        }
+        .overlay {
+            addPlaceMenuOverlay
         }
         // Sheets
         .sheet(item: $viewModel.selectedIdfApplePOI,
@@ -179,6 +194,7 @@ struct PlacesMapView: View {
             .sheetOverlayDetents([.height(DropinApp.ui.addressPickerSheetHeight)])
             .sheetOverlayDragIndicator(.visible)
             .sheetOverlayKeyboardPolicy(.maxOffset(100))
+            .sheetOverlayBackground(.surface1)
         }
     }
     
@@ -267,28 +283,21 @@ struct PlacesMapView: View {
     private func createNewPlaceActions() -> some View {
         // Create place from input string
         Button {
-            viewModel.pushLookupPlacesView()
+            searchPlace()
         } label: {
             Text("menu.new_place.adress")
                 .textStyle(.body)
         }
         // Create place from here now
         Button {
-            guard viewModel.locationManager.isAuthorized else {
-                viewModel.showAuthLocAlert.toggle()
-                return
-            }
-            guard let location = viewModel.locationManager.lastKnownLocation else { return }
-            prepareCreatePlaceFromCoords(location)
+            createPlaceFromCurrentLocation()
         } label: {
             Text("menu.new_place.current")
                 .textStyle(.body)
         }
         // Create place from moving map under cursor
         Button {
-            viewModel.pickedAddress = nil
-            viewModel.pickingAddressWithCoords = false
-            viewModel.pickingAddress.toggle()
+            dropPin()
         } label: {
             Text("menu.new_place.drop_pin")
                 .textStyle(.body)
@@ -326,6 +335,38 @@ struct PlacesMapView: View {
                 .textStyle(.body)
         }
         #endif
+    }
+
+    private var addPlaceMenuOverlay: some View {
+        ZStack(alignment: .bottom) {
+            if showingCreatePlaceMenu {
+                Color.overlayAlphaLayer
+                    .onTapGesture { dismissMenu() }
+                    .accessibilityLabel(Text("common.close"))
+                    .accessibilityAddTraits(.isButton)
+                    .transition(.opacity)
+                AddPlaceMenuView(showTip: !longPressLearned,
+                                 onSearch: {
+                                     dismissMenu()
+                                     searchPlace()
+                                 },
+                                 onCurrentLocation: {
+                                     dismissMenu()
+                                     createPlaceFromCurrentLocation()
+                                 },
+                                 onDropPin: {
+                                     dismissMenu()
+                                     dropPin()
+                                 })
+                .padding(.horizontal, 24)
+                .padding(.bottom, AddPlaceMenuView.bottomOffset)
+                .transition(.scale(scale: 0.9, anchor: .bottom).combined(with: .opacity))
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+        .ignoresSafeArea()
+        .animation(.spring(duration: 0.3), value: showingCreatePlaceMenu)
+        .animation(.spring(duration: 0.3), value: longPressLearned)
     }
 
     private var zoomOnUserOverlay: some View {
@@ -386,6 +427,32 @@ struct PlacesMapView: View {
         }
     }
 
+    private func dismissMenu() {
+        showingCreatePlaceMenu = false
+    }
+
+    /// Create place from input string
+    private func searchPlace() {
+        viewModel.pushLookupPlacesView()
+    }
+
+    /// Create place from here now
+    private func createPlaceFromCurrentLocation() {
+        guard viewModel.locationManager.isAuthorized else {
+            viewModel.showAuthLocAlert.toggle()
+            return
+        }
+        guard let location = viewModel.locationManager.lastKnownLocation else { return }
+        prepareCreatePlaceFromCoords(location)
+    }
+
+    /// Create place from moving map under cursor
+    private func dropPin() {
+        viewModel.pickedAddress = nil
+        viewModel.pickingAddressWithCoords = false
+        viewModel.pickingAddress.toggle()
+    }
+
     private func prepareCreatePlaceFromCoords(_ coordinates: CLLocationCoordinate2D) {
         viewModel.preparePlaceFromCoords(coords: coordinates, draftPlace: $draftPlace)
         // Show the creation sheet
@@ -416,8 +483,9 @@ struct PlacesMapView: View {
             viewModel.presentQuickCreateSheet(draftPlace: $draftPlace, places: places())
         }
     }
-    
+
     private func onLongPress(coords: CLLocationCoordinate2D) -> Void {
+        longPressLearned = true
         viewModel.onLongPress(coords: coords, draftPlace: $draftPlace, places: places())
     }
     

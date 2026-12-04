@@ -82,11 +82,6 @@ struct PlacesView: View {
                 // Hide sheet overlays if any
                 viewModel.isPresenting = true
             }
-            .onChange(of: viewModel.showingCreatePlaceMenu) { _, newValue in
-                guard newValue else { return }
-                // Hide sheet overlays if any
-                viewModel.isPresenting = true
-            }
             .onChange(of: viewModel.showingFilter) { _, newValue in
                 guard newValue else { return }
                 // Hide sheet overlays if any
@@ -208,6 +203,9 @@ struct PlacesView: View {
                                 .frame(width: 47)
                             Image(systemName: "plus")
                                 .textStyle(.bodyBold, color: .surface1)
+                                // + becomes x while the add place menu is displayed
+                                .rotationEffect(.degrees(viewModel.showingCreatePlaceMenu ? 45 : 0))
+                                .animation(.spring(duration: 0.3), value: viewModel.showingCreatePlaceMenu)
                         }
                     }
                     Spacer()
@@ -242,6 +240,7 @@ struct PlacesView: View {
                             Spacer()
                         }
                         .accessibilityIdentifier(AccessibilityID.Places.mapTab)
+                        .disabled(viewModel.showingCreatePlaceMenu)
                         Button {
                             viewModel.selectedTab = 1
                         } label: {
@@ -258,6 +257,7 @@ struct PlacesView: View {
                             Spacer()
                         }
                         .accessibilityIdentifier(AccessibilityID.Places.listTab)
+                        .disabled(viewModel.showingCreatePlaceMenu)
                     }
                     Spacer()
                         .frame(height: 15)

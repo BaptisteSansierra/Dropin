@@ -10,13 +10,14 @@ import SwiftUI
 struct CloseButton: View {
 
     private let action: () -> Void
+    private let size: CGFloat
 
     var body: some View {
         Button(action: action) {
             Circle()
             .fill(.surface2)
             .stroke(.hairline)
-            .frame(width: 36, height: 36)
+            .frame(width: size, height: size)
             .overlay {
                 Image(systemName: "multiply")
                     .font(.system(size: 15, weight: .bold))
@@ -25,7 +26,8 @@ struct CloseButton: View {
         }
     }
 
-    init(action: @escaping () -> Void) {
+    init(size: CGFloat = 36, action: @escaping () -> Void) {
+        self.size = size
         self.action = action
     }
 }

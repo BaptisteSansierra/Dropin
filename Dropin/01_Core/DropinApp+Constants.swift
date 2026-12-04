@@ -95,5 +95,8 @@ extension DropinApp {
         static let lastSyncedAt = "service.sync.last"
         static let currentSpaceId = "space.current"
         static let passwordRecoveryPending = "service.auth.recovery_pending"
+        
+        static let categoryTagTipCollapsed = "tips.category_tag_info_collapsed"
+        static let longPressLearned = "tips.long_press_learned"
     }
 }
