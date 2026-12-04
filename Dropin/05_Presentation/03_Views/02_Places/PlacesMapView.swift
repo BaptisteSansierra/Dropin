@@ -246,6 +246,7 @@ struct PlacesMapView: View {
         // Create an hidden rectangle over the (+) nav bar button
         // So the dialog can be anchored on it (FIXME: anchor on the right button)
         VStack {
+            Spacer()
             HStack {
                 Spacer()
                 Rectangle()
@@ -255,9 +256,9 @@ struct PlacesMapView: View {
                                         isPresented: $showingCreatePlaceMenu,
                                         titleVisibility: .visible,
                                         actions: createNewPlaceActions)
+                Spacer()
             }
-            .frame(height: 60)
-            Spacer()
+            .frame(height: 100)
         }
         .ignoresSafeArea()
     }

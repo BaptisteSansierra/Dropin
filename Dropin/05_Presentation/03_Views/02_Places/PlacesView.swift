@@ -141,8 +141,9 @@ struct PlacesView: View {
             .frame(width: 44)
 
             if viewModel.selectedTab == 0 {
-                PlusToolbarView(toggleValue: $viewModel.showingCreatePlaceMenu)
-                    .frame(width: 44)
+                // Legacy (+) button
+                //PlusToolbarView(toggleValue: $viewModel.showingCreatePlaceMenu)
+                //    .frame(width: 44)
             } else {
                 Menu("common.sort", systemImage: "arrow.up.arrow.down") {
                     Picker("common.sort", selection: $viewModel.sortPolicy) {
@@ -186,10 +187,39 @@ struct PlacesView: View {
             ZStack {
                 Rectangle()
                     .frame(height: DropinApp.ui.mainTabBarHeight)
-                    .foregroundStyle(.backgroundPrimary.opacity(0.5))
+                    .foregroundStyle(.backgroundPrimary.opacity(0.1))
                 Rectangle()
                     .frame(height: DropinApp.ui.mainTabBarHeight)
                     .foregroundStyle(.ultraThinMaterial)
+                
+                HStack {
+                    Spacer()
+                    Button {
+                        viewModel.showingCreatePlaceMenu.toggle()
+                    } label: {
+                        ZStack(alignment: .center) {
+                            Circle()
+                                .fill(.surface1)
+                                .frame(width: 55)
+                                .shadow(color: .dropinPrimary.opacity(0.4),
+                                        radius: 10)
+                            Circle()
+                                .fill(.dropinPrimary)
+                                .frame(width: 47)
+                            Image(systemName: "plus")
+                                .textStyle(.bodyBold, color: .surface1)
+                        }
+                    }
+                    Spacer()
+                }
+                //.opacity(viewModel.selectedTab == 0 ? 1 : 0)
+                .rotationEffect(.radians(viewModel.selectedTab == 0 ? .pi : 0))
+                .scaleEffect(x: viewModel.selectedTab == 0 ? 1 : 0,
+                             y: viewModel.selectedTab == 0 ? 1 : 0)
+                .animation(.easeInOut(duration: 0.2),
+                           value: viewModel.selectedTab)
+                .offset(y: -50)
+
                 VStack {
                     let unselectedColor = Color.textTertiary
                     //let unselectedColor = Color(light: Color(rgba: "666666"),
