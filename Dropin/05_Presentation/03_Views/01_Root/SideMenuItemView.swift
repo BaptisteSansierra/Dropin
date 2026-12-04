@@ -65,6 +65,7 @@ struct SideMenuItemView: View {
     
     private var rowContentView: some View {
         HStack(alignment: .center, spacing: 0) {
+            // Leading bar selected indicator
             Rectangle()
                 .fill(.dropinPrimary)
                 .frame(width: 3)
@@ -73,13 +74,14 @@ struct SideMenuItemView: View {
             ZStack(alignment: .center) {
                 Rectangle()
                     .strokeBorder(.pink, style: StrokeStyle(lineWidth: 2))
-                    .frame(width: 90, height: 44)
+                    .frame(width: 60, height: 44)
                     .opacity(0)
                 Image(systemName: context == currentSideMenuContext ? selectedSystemImage : systemImage)
                     .font(.bodyLight)
                     //.font(context == currentSideMenuContext ? .bodyMedium : .bodyLight)
                     .foregroundStyle(context == currentSideMenuContext ? .dropinPrimary : .textPrimary)
             }
+            .padding(.trailing, 5)
             Text(label)
                 .font(context == currentSideMenuContext ? .bodyMedium : .bodyLight)
                 .foregroundStyle(.textPrimary)
