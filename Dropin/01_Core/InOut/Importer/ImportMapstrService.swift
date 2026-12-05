@@ -290,6 +290,7 @@ actor ImportMapstrService: ImportServiceProtocol {
     private static func mapIcon(_ mapstrIcon: String?) -> Icon? {
         guard let mapstrIcon = mapstrIcon else { return nil }
         switch mapstrIcon {
+            case "geocode":                     return .sf("star")
             case "restaurant":                  return .sf("fork.knife")
             case "cafe":                        return .sf("cup.and.saucer")
             case "bar":                         return .fa("martini-glass-citrus")

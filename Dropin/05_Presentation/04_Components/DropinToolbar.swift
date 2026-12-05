@@ -12,21 +12,22 @@ struct LogoToolbarView: View {
     @State private var logoVariant: DropinLogo.Variant = .logo
     
     var body: some View {
-        HStack {
+        HStack(alignment: .center, spacing: 0) {
             Text(verbatim: "Dr")
                 .font(.titleBold)
                 .foregroundStyle(.textPrimary)
-                .padding(0)
-                .offset(x: 4, y: 0)
+                .padding(.trailing, 2)
+                //.offset(x: 4, y: 0)
             DropinLogo(variant: logoVariant,
-                       lineWidthMuliplier: 2,
-                       pinSizeMuliplier: 1.5)
-                .frame(width: 25, height: 25)
+                       lineWidthMuliplier: 3,
+                       pinSizeMuliplier: 1.6)
+                .frame(width: 17, height: 17)
+                .offset(y: 3)
             Text(verbatim: "pin")
                 .font(.titleBold)
                 .foregroundStyle(.textPrimary)
-                .padding(0)
-                .offset(x: -4, y: 0)
+                .padding(.leading, 2)
+                //.offset(x: -4, y: 0)
         }
         .onTapGesture {
             logoVariant = DropinLogo.Variant.random(excluded: logoVariant)

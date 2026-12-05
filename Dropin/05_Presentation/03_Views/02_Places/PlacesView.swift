@@ -82,11 +82,6 @@ struct PlacesView: View {
                 // Hide sheet overlays if any
                 viewModel.isPresenting = true
             }
-            .onChange(of: viewModel.showingCreatePlaceMenu) { _, newValue in
-                guard newValue else { return }
-                // Hide sheet overlays if any
-                viewModel.isPresenting = true
-            }
             .onChange(of: viewModel.showingFilter) { _, newValue in
                 guard newValue else { return }
                 // Hide sheet overlays if any
@@ -141,8 +136,9 @@ struct PlacesView: View {
             .frame(width: 44)
 
             if viewModel.selectedTab == 0 {
-                PlusToolbarView(toggleValue: $viewModel.showingCreatePlaceMenu)
-                    .frame(width: 44)
+                // Legacy (+) button
+                //PlusToolbarView(toggleValue: $viewModel.showingCreatePlaceMenu)
+                //    .frame(width: 44)
             } else {
                 Menu("common.sort", systemImage: "arrow.up.arrow.down") {
                     Picker("common.sort", selection: $viewModel.sortPolicy) {
@@ -186,10 +182,42 @@ struct PlacesView: View {
             ZStack {
                 Rectangle()
                     .frame(height: DropinApp.ui.mainTabBarHeight)
-                    .foregroundStyle(.backgroundPrimary.opacity(0.5))
+                    .foregroundStyle(.backgroundPrimary.opacity(0.1))
                 Rectangle()
                     .frame(height: DropinApp.ui.mainTabBarHeight)
                     .foregroundStyle(.ultraThinMaterial)
+                
+                HStack {
+                    Spacer()
+                    ZStack(alignment: .center) {
+                        Circle()
+                            .fill(.surface1)
+                            .frame(width: 55)
+                            .shadow(color: .dropinPrimary.opacity(0.4),
+                                    radius: 10)
+                        Circle()
+                            .fill(.dropinPrimary)
+                            .frame(width: 47)
+                        Image(systemName: "plus")
+                            .textStyle(.bodyBold, color: .surface1)
+                            // + becomes x while the add place menu is displayed
+                            .rotationEffect(.degrees(viewModel.showingCreatePlaceMenu ? 45 : 0))
+                            .animation(.spring(duration: 0.3), value: viewModel.showingCreatePlaceMenu)
+                    }
+                    .contentShape(Circle())
+                    .onTapGesture {
+                        viewModel.showingCreatePlaceMenu.toggle()
+                    }
+                    Spacer()
+                }
+                //.opacity(viewModel.selectedTab == 0 ? 1 : 0)
+                .rotationEffect(.radians(viewModel.selectedTab == 0 ? .pi : 0))
+                .scaleEffect(x: viewModel.selectedTab == 0 ? 1 : 0,
+                             y: viewModel.selectedTab == 0 ? 1 : 0)
+                .animation(.easeInOut(duration: 0.2),
+                           value: viewModel.selectedTab)
+                .offset(y: -50)
+
                 VStack {
                     let unselectedColor = Color.textTertiary
                     //let unselectedColor = Color(light: Color(rgba: "666666"),
@@ -212,6 +240,7 @@ struct PlacesView: View {
                             Spacer()
                         }
                         .accessibilityIdentifier(AccessibilityID.Places.mapTab)
+                        .disabled(viewModel.showingCreatePlaceMenu)
                         Button {
                             viewModel.selectedTab = 1
                         } label: {
@@ -228,6 +257,7 @@ struct PlacesView: View {
                             Spacer()
                         }
                         .accessibilityIdentifier(AccessibilityID.Places.listTab)
+                        .disabled(viewModel.showingCreatePlaceMenu)
                     }
                     Spacer()
                         .frame(height: 15)

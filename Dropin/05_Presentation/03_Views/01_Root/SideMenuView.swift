@@ -44,15 +44,18 @@ struct SideMenuView: View {
                     .onTapGesture {
                         showingSideMenu = false
                     }
+                
                 HStack {
                     ZStack{
                         Rectangle()
                             .fill(.backgroundPrimary)
                             .frame(minWidth: 300, maxWidth: 340)
+                            .ignoresSafeArea()
                             .shadow(color: .textPrimary, radius: 5, x: 0, y: 3)
                         content
                             .frame(minWidth: 300, maxWidth: 340)
                             .background(.backgroundPrimary)
+                            .ignoresSafeArea(edges: [.bottom])
                     }
                     .background(.clear)
                     Spacer()
@@ -63,63 +66,58 @@ struct SideMenuView: View {
         }
         .gesture(leftSwipeGesture)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-        .ignoresSafeArea(edges: .top)
         .animation(.easeInOut, value: showingSideMenu)
     }
     
     // MARK: - Subviews
     var content: some View {
         VStack(spacing: 0) {
-            headerView
-                .padding(.bottom, 15)
-           
+            headerCardView
+                .padding(.top, 15)
+                .padding(.bottom, 30)
+                .padding(.horizontal, 15)
             sectionsView
-            
             Spacer()
-            
             footerView
         }
     }
         
-    private var headerView: some View {
-        ZStack {
-            Rectangle()
-                .foregroundStyle(.dropinPrimary)
-            VStack {
-                Spacer()
-                    .frame(height: 70)
-                HStack(alignment: .center, spacing: 16) {
-                                        
-                    ProfileBadgeView(initials: viewModel.avatarInitial,
-                                     style: .small,
-                                     bgColor: .dropinPrimary,
-                                     fgColor: .backgroundPrimary,
-                                     stroke: .white)
+    private var headerCardView: some View {
+        HStack(alignment: .center, spacing: 16) {
+            ProfileBadgeView(initials: viewModel.avatarInitial,
+                             style: .small,
+                             bgColor: .dropinPrimary,
+                             fgColor: .backgroundPrimary,
+                             stroke: .white)
+            .padding(.leading, 10)
 
-                    .padding(.leading, 25)
-
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: viewModel.headerTitle)
-                            .textStyle(.sidebarTitle, color: .backgroundPrimary)
-                            .lineLimit(2)
-                            .minimumScaleFactor(0.2)
-                        Text(verbatim: viewModel.headerSubtitle)
-                            .textStyle(.sidebarSubtitle, color: .backgroundPrimary.opacity(0.75))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.2)
-                    }
-                    Spacer()
-                }
-                .contentShape(Rectangle())
-                .onTapGesture {
-                    showingSideMenu = false
-                    viewModel.openProfile()
-                }
-
-                Spacer()
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: viewModel.headerTitle)
+                    .textStyle(.sidebarTitle, color: .textPrimary)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.2)
+                Text(verbatim: viewModel.headerSubtitle)
+                    .textStyle(.sidebarSubtitle, color: .textSecondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.2)
             }
+            Spacer()
+            Image(systemName: "chevron.right")
+                .textStyle(.sidebarSubtitle, color: .textTertiary)
+                .padding(.trailing, 10)
         }
-        .frame(height: 160)
+        .padding(.vertical, 20)
+        .background {
+            RoundedRectangle(cornerRadius: 8)
+                .fill(.surface1)
+                .stroke(.hairline)
+                .shadow(color: .textPrimary.opacity(0.08), radius: 10, x: 0, y: 8)
+        }
+        .contentShape(Rectangle())
+        .onTapGesture {
+            showingSideMenu = false
+            viewModel.openProfile()
+        }
     }
     
     private var sectionsView: some View {

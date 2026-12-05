@@ -105,6 +105,7 @@ final class AppContainer {
                                       localImageRepo: localImageRepo,
                                       localProfileRepo: localProfileRepo,
                                       localSpaceRepo: localSpaceRepo,
+                                      localGeneralRepo: GeneralRepositoryImpl(modelContext: modelContext),
                                       remotePlaceRepo: remotePlaceRepo,
                                       remoteCategoryRepo: remoteCategoryRepo,
                                       remoteTagRepo: remoteTagRepo,

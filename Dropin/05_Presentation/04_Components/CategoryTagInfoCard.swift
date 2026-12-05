@@ -16,7 +16,6 @@ enum CategoryTagInfoFocus {
 struct CategoryTagInfoCard: View {
 
     // MARK: - Constants
-    static let collapsedKey = "categoryTagInfoCollapsed"
     /// Below this item count the card starts expanded, unless the user closed it
     private static let expandedBelowCount = 4
     private static let unfocusedOpacity: CGFloat = 0.7
@@ -30,7 +29,7 @@ struct CategoryTagInfoCard: View {
 
     // MARK: - State
     /// Closed by the user, shared by both lists
-    @AppStorage(CategoryTagInfoCard.collapsedKey) private var collapsed = false
+    @AppStorage(DropinApp.userDefaultsKeys.categoryTagTipCollapsed) private var collapsed = false
     @State private var expanded: Bool
 
     // MARK: - private properties
@@ -40,7 +39,7 @@ struct CategoryTagInfoCard: View {
     /// `itemCount`: the list's item count once loaded, it decides the initial state
     init(focus: CategoryTagInfoFocus, itemCount: Int) {
         self.focus = focus
-        let closed = UserDefaults.standard.bool(forKey: Self.collapsedKey)
+        let closed = UserDefaults.standard.bool(forKey: DropinApp.userDefaultsKeys.categoryTagTipCollapsed)
         _expanded = State(initialValue: itemCount < Self.expandedBelowCount && !closed)
     }
 

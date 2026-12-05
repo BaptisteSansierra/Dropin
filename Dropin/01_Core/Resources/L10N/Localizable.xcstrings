@@ -381,6 +381,28 @@
         }
       }
     },
+    "add_place_menu.tip" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Faster:** long-press anywhere on the map to drop a pin."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "**Más rápido:** mantén pulsado cualquier punto del mapa para poner una chincheta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Plus rapide :** appuyez longuement n'importe où sur la carte pour placer un repère."
+          }
+        }
+      }
+    },
     "address_picker.coord_desc" : {
       "localizations" : {
         "en" : {
@@ -13957,6 +13979,73 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avec enfants"
+          }
+        }
+      }
+    },
+    "tip.long_press.body" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Long-press anywhere on the map to save a place."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mantén pulsado cualquier punto del mapa para guardar un lugar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appuyez longuement n'importe où sur la carte pour enregistrer un lieu."
+          }
+        }
+      }
+    },
+    "tip.long_press.body.contextual" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next time, just long-press the map."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La próxima vez, mantén pulsado el mapa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La prochaine fois, appuyez longuement sur la carte."
+          }
+        }
+      }
+    },
+    "tip.long_press.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drop a pin faster"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Suelta un pin más rápido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Placez un repère plus vite"
           }
         }
       }

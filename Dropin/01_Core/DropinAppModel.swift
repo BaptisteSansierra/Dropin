@@ -6,6 +6,7 @@
 import SwiftUI
 import SwiftData
 import ContactFieldKit
+import TipKit
 
 /// App-level logic behind DropinApp: storage + dependencies setup, launch, incoming URLs
 @MainActor
@@ -36,6 +37,9 @@ import ContactFieldKit
     // MARK: - init
     init() {
         self.appContext = AppContext()
+        
+        // Init tips
+        try? Tips.configure([.displayFrequency(.daily)])
 
         #if DEBUG
         if ScreenshotMode.isOn {
