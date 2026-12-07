@@ -113,9 +113,10 @@ struct PlaceEditContentView: View {
             }
         }
         .fullScreenCover(isPresented: $viewModel.showingCamera) {
-            CameraPickerRepresentable { image in
+            CameraPickerView { image in
                 viewModel.addImage(to: place, image: image)
             }
+            .ignoresSafeArea()
         }
         .fullScreenCover(isPresented: Binding(get: {
             viewModel.selectedImageId != nil
@@ -793,7 +794,7 @@ extension PlaceEditContentView {
             }
         }
     }
-
+    
     private var noImagesCardView: some View {
         HStack {
             imagesAddView
@@ -866,7 +867,7 @@ extension PlaceEditContentView {
             .offset(x: 5, y: -5)
         }
     }
-
+    
     private var imagesAddView: some View {
         Button {
             viewModel.showingImageSourceMenu = true
@@ -882,11 +883,19 @@ extension PlaceEditContentView {
             }
         }
         .confirmationDialog(String(""), isPresented: $viewModel.showingImageSourceMenu) {
-            Button("common.photo_library") { viewModel.showingImagePicker = true }
+            Button("common.photo_library", action: presentImagePicker)
             if UIImagePickerController.isSourceTypeAvailable(.camera) {
-                Button("common.camera") { viewModel.showingCamera = true }
+                Button("common.camera", action: presentCameraPicker)
             }
         }
+    }
+    
+    private func presentImagePicker() {
+        viewModel.showingImagePicker = true
+    }
+    
+    private func presentCameraPicker() {
+        viewModel.showingCamera = true
     }
 }
 
@@ -1324,7 +1333,6 @@ struct MockPlaceEditContentView: View {
                 Ask for the corner table
                 Wendy is the best waitress
                 """
-            
             
         } else if index == Int.min {
             let p = PlaceRecord(identifier: UUID(),

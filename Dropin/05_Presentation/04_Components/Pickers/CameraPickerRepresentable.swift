@@ -8,8 +8,10 @@
 import SwiftUI
 
 struct CameraPickerRepresentable: UIViewControllerRepresentable {
-    let onCapture: (UIImage) -> Void
+
     @Environment(\.dismiss) private var dismiss
+
+    let onCapture: (UIImage) -> Void
 
     func makeUIViewController(context: Context) -> UIImagePickerController {
         let picker = UIImagePickerController()
@@ -24,6 +26,7 @@ struct CameraPickerRepresentable: UIViewControllerRepresentable {
         Coordinator(onCapture: onCapture, dismiss: dismiss)
     }
 
+    // MARK: - coordinator
     class Coordinator: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
         private let onCapture: (UIImage) -> Void
         private let dismiss: DismissAction

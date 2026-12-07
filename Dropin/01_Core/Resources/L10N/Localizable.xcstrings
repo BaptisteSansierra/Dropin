@@ -3351,6 +3351,50 @@
         }
       }
     },
+    "common.camera_auth_missing" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camera access not allowed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Acceso a la cámara no permitido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accès à l'appareil photo non autorisé"
+          }
+        }
+      }
+    },
+    "common.camera_auth_required" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow camera access in Settings to take photos of your places."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Permite el acceso a la cámara en Ajustes para hacer fotos de tus lugares."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorisez l'accès à l'appareil photo dans Réglages pour prendre des photos de vos lieux."
+          }
+        }
+      }
+    },
     "common.cancel" : {
       "localizations" : {
         "en" : {
