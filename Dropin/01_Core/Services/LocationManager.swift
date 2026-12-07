@@ -38,8 +38,10 @@ enum LocationManagerError: Error {
     }()
     
     override init() {
-        manager.desiredAccuracy = kCLLocationAccuracyBest // dead configuration, startMonitoringSignificantLocationChanges ignores it
-        manager.distanceFilter = kCLDistanceFilterNone    // dead configuration, startMonitoringSignificantLocationChanges ignores it
+        // Close to the map user dot, without paying for the best accuracy
+        manager.desiredAccuracy = kCLLocationAccuracyNearestTenMeters
+        // No update while the user is (almost) not moving
+        manager.distanceFilter = 15
     }
     
     func start() {
@@ -48,8 +50,10 @@ enum LocationManagerError: Error {
         lastKnownLocation = manager.location?.coordinate
         checkAuthorizationStatus()
         guard authorized == true else { return }
-        // Using `startMonitoringSignificantLocationChanges` instead of `startUpdatingLocation` is enough as there's no tracking feature in the app
-        manager.startMonitoringSignificantLocationChanges()
+        // discard startMonitoringSignificantLocationChanges: Significant changes were too coarse (~500m, cell/wifi based): current location place creation, center on user
+        // and distances were far from the map user dot.
+        // When in use authorization, no background mode: updates are paused by the system when the app is in background
+        manager.startUpdatingLocation()
     }
     
     private func checkAuthorizationStatus() {
@@ -70,8 +74,9 @@ enum LocationManagerError: Error {
 extension LocationManager: @MainActor CLLocationManagerDelegate {
     
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        guard let firstLoc = locations.first else { return }
-        lastKnownLocation = firstLoc.coordinate
+        // Chronological order, the most recent is the last one
+        guard let lastLoc = locations.last else { return }
+        lastKnownLocation = lastLoc.coordinate
     }
     
     func locationManager(_ manager: CLLocationManager, didChangeAuthorization status: CLAuthorizationStatus) {

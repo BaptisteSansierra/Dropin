@@ -71,9 +71,6 @@ struct PlacesMapView: View {
         GeometryReader { proxy in
             
             ZStack(alignment: .top) {
-                // Replaced by addPlaceMenuOverlay
-                //creationDialogPlaceholderView
-                
                 // Map with bottom inset for card
                 PlacesMKMapVCR(config: viewModel.launchConfig,
                                mapController: viewModel.mapController,
@@ -258,6 +255,7 @@ struct PlacesMapView: View {
             .animation(.easeInOut(duration: 0.3), value: viewModel.syncStatus.isSyncing)
     }
 
+    #if false
     private var creationDialogPlaceholderView: some View {
         // Create an hidden rectangle over the (+) nav bar button
         // So the dialog can be anchored on it (FIXME: anchor on the right button)
@@ -336,6 +334,7 @@ struct PlacesMapView: View {
         }
         #endif
     }
+    #endif
 
     private var addPlaceMenuOverlay: some View {
         ZStack(alignment: .bottom) {
