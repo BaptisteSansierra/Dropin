@@ -50,7 +50,9 @@ struct PlacesListView: View {
         } else {
             contentView
                 .toolbar {
-                    keyboardHeaderView
+                    if searchFocus {
+                        keyboardHeaderView
+                    }
                 }
                 .onChange(of: isParentPresenting) { oldValue, newValue in
                     guard newValue else { return }
