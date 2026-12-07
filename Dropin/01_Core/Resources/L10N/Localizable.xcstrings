@@ -10541,6 +10541,50 @@
         }
       }
     },
+    "placeholder.no_matching_filter_places.body" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try removing a filter or two."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Prueba a quitar algún filtro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essayez de retirer un ou plusieurs filtres."
+          }
+        }
+      }
+    },
+    "placeholder.no_matching_filter_places.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No places for these filters"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ningún lugar con estos filtros"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun lieu pour ces filtres"
+          }
+        }
+      }
+    },
     "placeholder.no_matching_places.body" : {
       "localizations" : {
         "en" : {
@@ -10559,6 +10603,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun lieu ne correspond à votre recherche actuelle."
+          }
+        }
+      }
+    },
+    "placeholder.no_matching_places.title" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No matching places"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No hay lugares que coincidan"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun lieu correspondant"
           }
         }
       }

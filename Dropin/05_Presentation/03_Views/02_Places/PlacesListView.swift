@@ -21,6 +21,8 @@ struct PlacesListView: View {
 
     // MARK: - Properties
     private var places: [PlaceUIModel]
+    // allPlacesCount = All active places count, it's used to compare with current activePlaces
+    // which can be the result of a search / filter
     private var allPlacesCount: Int
     private var activePlaces: [PlaceUIModel] {
         places.filter { $0.isActive }
@@ -43,7 +45,7 @@ struct PlacesListView: View {
     
     // MARK: - Body
     var body: some View {
-        if activePlaces.isEmpty {
+        if allPlacesCount == 0{
             placeholderView
         } else {
             contentView
@@ -61,12 +63,16 @@ struct PlacesListView: View {
     private var contentView: some View {
         VStack(spacing: 0) {
 
-            let searchedPlaces = viewModel.searchedPlaces(places)
+            let searchedPlaces = viewModel.searchedPlaces(activePlaces)
 
             headerView(searchedPlaces.count)
                 .padding(.top, 10)
             
-            if searchedPlaces.count > 0 {
+            if activePlaces.count == 0 {
+                filterPlaceholderView
+            } else if searchedPlaces.count == 0 {
+                searchPlaceholderView
+            } else {
                 ScrollView {
                     LazyVStack(spacing: 15) {
                         ForEach(searchedPlaces) { place in
@@ -75,13 +81,6 @@ struct PlacesListView: View {
                     }
                     .padding(.horizontal)
                     .padding(.bottom, 20)
-                }
-            } else {
-                VStack {
-                    searchPlaceholderView
-                    Rectangle()
-                        .fill(.backgroundPrimary)
-                        .frame(height: 200)
                 }
             }
         }
@@ -226,10 +225,28 @@ struct PlacesListView: View {
     }
 
     private var searchPlaceholderView: some View {
-        ContentUnavailableView {
-            Label("placeholder.no_places.title", systemImage: "exclamationmark.magnifyingglass")
-        } description: {
-            Text("placeholder.no_matching_places.body")
+        VStack {
+            ContentUnavailableView {
+                Label("placeholder.no_places.title", systemImage: "exclamationmark.magnifyingglass")
+            } description: {
+                Text("placeholder.no_matching_places.body")
+            }
+            Rectangle()
+                .fill(.backgroundPrimary)
+                .frame(height: 200)
+        }
+    }
+
+    private var filterPlaceholderView: some View {
+        VStack {
+            ContentUnavailableView {
+                Label("placeholder.no_matching_filter_places.title", systemImage: "exclamationmark.magnifyingglass")
+            } description: {
+                Text("placeholder.no_matching_filter_places.body")
+            }
+            Rectangle()
+                .fill(.backgroundPrimary)
+                .frame(height: 200)
         }
     }
 
