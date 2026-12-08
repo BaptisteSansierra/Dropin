@@ -10585,6 +10585,28 @@
         }
       }
     },
+    "placeholder.no_matching_filter_places.action" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear filter"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quitar filtro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effacer le filtre"
+          }
+        }
+      }
+    },
     "placeholder.no_matching_filter_places.body" : {
       "localizations" : {
         "en" : {
@@ -10629,6 +10651,28 @@
         }
       }
     },
+    "placeholder.no_matching_places.action" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear search"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Borrar búsqueda"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effacer la recherche"
+          }
+        }
+      }
+    },
     "placeholder.no_matching_places.body" : {
       "localizations" : {
         "en" : {
@@ -10652,7 +10696,6 @@
       }
     },
     "placeholder.no_matching_places.title" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {

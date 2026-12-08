@@ -84,13 +84,14 @@ struct PlacesListView: View {
                     .padding(.horizontal)
                     .padding(.bottom, 20)
                 }
+                .ignoresSafeArea(edges: .bottom)
             }
         }
+        .safeAreaPadding(.bottom, DropinApp.ui.mainTabBarHeight)
+        .animation(.default, value: searchFocus)
         .background(.backgroundPrimary)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier(AccessibilityID.Places.list)
-        .safeAreaPadding(.bottom, DropinApp.ui.mainTabBarHeight)
-        .ignoresSafeArea(edges: .bottom)
     }
     
     private var keyboardHeaderView: some ToolbarContent {
@@ -229,13 +230,14 @@ struct PlacesListView: View {
     private var searchPlaceholderView: some View {
         VStack {
             ContentUnavailableView {
-                Label("placeholder.no_places.title", systemImage: "exclamationmark.magnifyingglass")
+                Label("placeholder.no_matching_places.title", systemImage: "exclamationmark.magnifyingglass")
             } description: {
                 Text("placeholder.no_matching_places.body")
+            } actions: {
+                TextButton(text: "placeholder.no_matching_places.action",
+                           action: { viewModel.searchText = ""; searchFocus = false })
             }
-            Rectangle()
-                .fill(.backgroundPrimary)
-                .frame(height: 200)
+            
         }
     }
 
@@ -245,10 +247,10 @@ struct PlacesListView: View {
                 Label("placeholder.no_matching_filter_places.title", systemImage: "exclamationmark.magnifyingglass")
             } description: {
                 Text("placeholder.no_matching_filter_places.body")
+            } actions: {
+                TextButton(text: "placeholder.no_matching_filter_places.action",
+                           action: { filter = nil })
             }
-            Rectangle()
-                .fill(.backgroundPrimary)
-                .frame(height: 200)
         }
     }
 
