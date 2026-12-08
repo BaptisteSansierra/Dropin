@@ -714,6 +714,13 @@ extension PlacesMKMapVCR.Coordinator: MKMapViewDelegate {
         //mapView.setCenter(coordinate, animated: true)
     }
     
+    func mapView(_ mapView: MKMapView, didAdd views: [MKAnnotationView]) {
+        // The user dot isn't selectable: tapping it only shows a useless callout
+        for view in views where view.annotation is MKUserLocation {
+            view.isEnabled = false
+        }
+    }
+    
     func mapViewDidChangeVisibleRegion(_ mapView: MKMapView) {
         if let onMapCameraUpdate = onMapCameraUpdate {
             onMapCameraUpdate(mapView.camera,
