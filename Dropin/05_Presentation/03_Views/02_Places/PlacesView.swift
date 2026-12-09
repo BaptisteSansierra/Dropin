@@ -210,11 +210,10 @@ struct PlacesView: View {
                     }
                     Spacer()
                 }
-                //.opacity(viewModel.selectedTab == 0 ? 1 : 0)
                 .rotationEffect(.radians(viewModel.selectedTab == 0 ? .pi : 0))
                 .scaleEffect(x: viewModel.selectedTab == 0 ? 1 : 0,
                              y: viewModel.selectedTab == 0 ? 1 : 0)
-                .animation(.easeInOut(duration: 0.2),
+                .animation(.easeOut(duration: 0.15),
                            value: viewModel.selectedTab)
                 .offset(y: -50)
 
@@ -338,7 +337,9 @@ struct PlacesView: View {
         switch action {
             case .showOnMap:
                 viewModel.selectedTab = 0
-                
+            case .createOnMap:
+                viewModel.selectedTab = 0
+                viewModel.showingCreatePlaceMenu.toggle()
             case .reloadMainPlaces:
                 Task {
                     try? await viewModel.loadPlaces()

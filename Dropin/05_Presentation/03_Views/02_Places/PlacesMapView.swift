@@ -344,7 +344,9 @@ struct PlacesMapView: View {
                     .accessibilityLabel(Text("common.close"))
                     .accessibilityAddTraits(.isButton)
                     .transition(.opacity)
-                AddPlaceMenuView(showTip: !longPressLearned,
+                // Show the long-press tip til we know user learned it
+                let showTip = !longPressLearned || allPlacesCount < 10
+                AddPlaceMenuView(showTip: showTip,
                                  onSearch: {
                                      dismissMenu()
                                      searchPlace()

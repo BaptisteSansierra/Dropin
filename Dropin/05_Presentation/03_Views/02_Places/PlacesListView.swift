@@ -45,7 +45,7 @@ struct PlacesListView: View {
     
     // MARK: - Body
     var body: some View {
-        if allPlacesCount == 0{
+        if allPlacesCount == 0 {
             placeholderView
         } else {
             contentView
@@ -220,11 +220,64 @@ struct PlacesListView: View {
     }
 
     private var placeholderView: some View {
+        ZStack {
+            Color.backgroundPrimary
+                .ignoresSafeArea()
+            
+            VStack {
+                Spacer()
+                ZStack {
+                    Circle()
+                        .fill(.dropinPrimary.opacity(0.15))
+                        .frame(width: 80)
+                    Image(systemName: "mappin.slash")
+                        .textStyle(.bodyBold, color: .dropinPrimary)
+                    Circle()
+                        .fill(ColorPalette.random(around: .yellow))
+                        .frame(width: 6)
+                        .offset(x: 25, y: -10)
+                    Circle()
+                        .fill(ColorPalette.random(around: .red))
+                        .frame(width: 4)
+                        .offset(x: -18, y: 23)
+                    Circle()
+                        .fill(ColorPalette.random(around: .blue))
+                        .frame(width: 7)
+                        .offset(x: -19, y: -20)
+                }
+                .padding(.bottom, 10)
+                Text("placeholder.no_places.title")
+                    .textStyle(.title2Semibold)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .padding(.bottom, 10)
+                Text("place_list.no_places.description")
+                    .textStyle(.footnote, color: .textSecondary)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .multilineTextAlignment(.center)
+                    .padding(.bottom, 25)
+                MainButton(text: "place_list.no_places.add",
+                           systemImage: "plus",
+                           action: {
+                    actionBus.send(.createOnMap)
+                })
+                TextButton(text: "place_list.no_places.import",
+                           preSystemImage: "square.and.arrow.down",
+                           action: {
+                    viewModel.presentImport()
+                })
+                    .padding(.top, 25)
+                Spacer()
+            }
+            .padding()
+        }
+        
+        /*
         ContentUnavailableView {
             Label("placeholder.no_places.title", systemImage: "mappin.slash")
         } description: {
             Text("placeholder.no_places.body")
         }
+         */
     }
 
     private var searchPlaceholderView: some View {
@@ -305,6 +358,7 @@ struct MockPlacesListView: View {
     }
     
     init() {
+        #if false
         let mock = MockContainer()
         self.mock = mock
         self.places = mock.getAllPlaceUIModel()
@@ -312,6 +366,11 @@ struct MockPlacesListView: View {
         var filter = PlaceFilter()
         filter.tagIDs = Set<UUID>([UUID(), UUID(), UUID()])
         self._filter = State(initialValue: filter)
+        #else
+        let mock = MockContainer(empty: true)
+        self.mock = mock
+        self.places = []
+        #endif
     }
 }
 

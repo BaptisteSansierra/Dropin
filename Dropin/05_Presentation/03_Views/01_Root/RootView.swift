@@ -24,6 +24,7 @@ struct RootView: View {
             //case updateMapAnnotations
             //case selectPlace(placeId: UUID)
             case showOnMap(placeId: UUID)
+            case createOnMap
         }
         
         let actionPublisher = PassthroughSubject<Action, Never>()

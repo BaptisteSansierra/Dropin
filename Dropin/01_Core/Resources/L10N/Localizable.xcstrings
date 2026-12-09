@@ -10126,6 +10126,72 @@
         }
       }
     },
+    "place_list.no_places.add" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add your first place"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Añade tu primer lugar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoutez votre premier lieu"
+          }
+        }
+      }
+    },
+    "place_list.no_places.description" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save the restaurants, viewpoints and ideas you want to remember. They’ll all show up here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Guarda los restaurantes, miradores e ideas que quieras recordar. Aparecerán todos aquí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrez les restaurants, points de vue et idées dont vous voulez vous souvenir. Ils apparaîtront tous ici."
+          }
+        }
+      }
+    },
+    "place_list.no_places.import" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import places from another app"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Importa lugares desde otra app"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importez des lieux depuis une autre app"
+          }
+        }
+      }
+    },
     "place_list.search.placeholder" : {
       "extractionState" : "stale",
       "localizations" : {

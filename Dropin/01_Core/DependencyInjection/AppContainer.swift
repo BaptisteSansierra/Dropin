@@ -450,6 +450,7 @@ final class AppContainer {
         let vm = PlacesListViewModel(self,
                                      coordinator: placeCoordinator,
                                      locationManager: locationManager,
+                                     importPresenter: importPresenter,
                                      syncStatus: syncService.syncStatus)
         return PlacesListView(viewModel: vm,
                               places: places,

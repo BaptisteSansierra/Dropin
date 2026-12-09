@@ -19,15 +19,18 @@ import SwiftUI
     // MARK: un-tracked properties
     @ObservationIgnored private var appContainer: AppContainer
     @ObservationIgnored let locationManager: LocationManager
-    
+    @ObservationIgnored private var importPresenter: ImportPresenter
+
     // MARK: Init
     init(_ appContainer: AppContainer,
          coordinator: PlaceCoordinator,
          locationManager: LocationManager,
+         importPresenter: ImportPresenter,
          syncStatus: SyncStatus) {
         self.appContainer = appContainer
         self.coordinator = coordinator
         self.locationManager = locationManager
+        self.importPresenter = importPresenter
         self.syncStatus = syncStatus
     }
     
@@ -50,5 +53,9 @@ import SwiftUI
             }
             return false
         }
+    }
+    
+    func presentImport() {
+        importPresenter.presentBrowse()
     }
 }
