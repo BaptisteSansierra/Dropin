@@ -1215,6 +1215,227 @@
         }
       }
     },
+    "auth_landing.continue_with_email" : {
+      "comment" : "Button: keep it short, 1 line max, truncated beyond",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue with email"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Continuar con email"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer avec un email"
+          }
+        }
+      }
+    },
+    "auth_landing.continue_without_account" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue without an account"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Continuar sin cuenta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer sans compte"
+          }
+        }
+      }
+    },
+    "auth_landing.guest_caption" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your places stay on this iPhone. Sign in anytime to sync."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tus lugares se quedan en este iPhone. Inicia sesión cuando quieras para sincronizar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos lieux restent sur cet iPhone. Connectez-vous quand vous voulez pour les synchroniser."
+          }
+        }
+      }
+    },
+    "auth_landing.organize.subtitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Categories and tags, filters on the map"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Categorías y etiquetas, filtros en el mapa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Catégories et tags, filtres sur la carte"
+          }
+        }
+      }
+    },
+    "auth_landing.organize.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organize them your way"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Organízalos a tu manera"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organisez-les à votre façon"
+          }
+        }
+      }
+    },
+    "auth_landing.private.subtitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No ads, no tracking, your data stays yours"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sin anuncios, sin rastreo, tus datos son tuyos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans pub, sans pistage, vos données restent à vous"
+          }
+        }
+      }
+    },
+    "auth_landing.private.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private by design"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Privado por diseño"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privé dès la conception"
+          }
+        }
+      }
+    },
+    "auth_landing.save.subtitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurants, viewpoints, ideas to try"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Restaurantes, miradores, ideas por probar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurants, points de vue, idées à tester"
+          }
+        }
+      }
+    },
+    "auth_landing.save.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save the places that matter"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Guarda los lugares que importan"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gardez les lieux qui comptent"
+          }
+        }
+      }
+    },
+    "auth_landing.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your places, on your map."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tus lugares, en tu mapa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos lieux, sur votre carte."
+          }
+        }
+      }
+    },
     "auth.already_have_account" : {
       "comment" : "Sign up screen footer prefix",
       "extractionState" : "manual",
@@ -2360,11 +2581,7 @@
         }
       }
     },
-    "category_detail.place.placeholder.title" : {
-
-    },
     "category_detail.place.placeholder.title_%@" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4728,6 +4945,7 @@
       }
     },
     "common.no_related_places" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4863,6 +5081,7 @@
     },
     "common.or" : {
       "comment" : "Signin by email *or* with Apple",
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -13872,7 +14091,6 @@
       }
     },
     "tag_detail.place.placeholder.body" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -13895,7 +14113,6 @@
       }
     },
     "tag_detail.place.placeholder.title_%@" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {

@@ -37,6 +37,10 @@ extension DropinApp {
         // base shared url
         static let shareBaseURL = URL(string: "https://dropin.lat/p.html")!
     }
+    struct featureFlags {
+        /// "Continue without an account" on the auth landing
+        static let isGuestModeEnabled = false
+    }
     struct defaults {
         static let minimumPasswordLength: Int = 8
     }

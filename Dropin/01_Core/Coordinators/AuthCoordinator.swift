@@ -11,6 +11,10 @@ import SwiftUI
     var path: [AuthNavigationItem] = []
 
     // MARK: navigation methods
+    func pushSignInEmail() {
+        path.append(.signInEmail)
+    }
+
     func pushSignUp() {
         path.append(.signUp)
     }
@@ -37,6 +41,7 @@ import SwiftUI
 }
 
 enum AuthNavigationItem: Hashable {
+    case signInEmail
     case signUp
     case resetPassword
     case verifyEmail(email: String, password: String, context: VerifyEmailContext)

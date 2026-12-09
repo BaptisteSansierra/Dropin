@@ -335,6 +335,13 @@ final class AppContainer {
     }
 
     // MARK: - create views
+    func createAuthLandingView(onContinueWithoutAccount: @escaping () -> Void) -> AuthLandingView {
+        let vm = AuthLandingViewModel(appContainer: self,
+                                      authService: authService,
+                                      coordinator: authCoordinator)
+        return AuthLandingView(viewModel: vm, onContinueWithoutAccount: onContinueWithoutAccount)
+    }
+
     func createSignInView() -> SignInView {
         let vm = SignInViewModel(appContainer: self,
                                  authService: authService,

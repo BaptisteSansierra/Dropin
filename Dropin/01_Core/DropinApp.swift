@@ -56,7 +56,9 @@ struct DropinApp: App {
             case .loading:
                 SplashView()
             case .signedOut:
-                vm.appContainer.createSignInView()
+                //vm.appContainer.createSignInView()
+                // TODO: guest mode (DropinApp.featureFlags.isGuestModeEnabled)
+                vm.appContainer.createAuthLandingView(onContinueWithoutAccount: {})
                     // A file opened during the session restore can't be imported
                     .onAppear {
                         vm.signedOutAppeared()

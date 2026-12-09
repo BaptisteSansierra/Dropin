@@ -103,6 +103,8 @@ struct DropinButton: View {
             }
             Text(text)
                 .textStyle(.mainButton, color: foreground)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
         }
         .padding(.horizontal, 15)
     }

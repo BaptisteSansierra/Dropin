@@ -14,6 +14,7 @@ struct SecondaryButton: View {
     private var progress: DropinButton.Progress
     private var maxWidth: CGFloat?
     private var height: CGFloat
+    private var strongStroke: Bool
     private let action: () -> Void
     
     init(text: LocalizedStringKey,
@@ -21,12 +22,14 @@ struct SecondaryButton: View {
          progress: DropinButton.Progress = .none,
          maxWidth: CGFloat? = .infinity,
          height: CGFloat = DropinApp.ui.button.height,
+         strongStroke: Bool = false,
          action: @escaping () -> Void) {
         self.systemImage = systemImage
         self.text = text
         self.progress = progress
         self.maxWidth = maxWidth
         self.height = height
+        self.strongStroke = strongStroke
         self.action = action
     }
     
@@ -37,6 +40,7 @@ struct SecondaryButton: View {
                      height: height,
                      background: .surface1,
                      foreground: .dropinPrimary,
+                     stroke: strongStroke ? .dropinPrimary : .hairline,
                      progress: progress,
                      action: action)
     }
@@ -44,9 +48,11 @@ struct SecondaryButton: View {
 
 #Preview {
     VStack {
+        MainButton(text: "Button3", systemImage: "1.square", action: {})
+        SecondaryButton(text: "Button2", systemImage: "2.square",
+                        strongStroke: true, action: {})
+        SecondaryButton(text: "Button2", systemImage: "3.square", action: {})
         SecondaryButton(text: "Button1", action: {})
-        SecondaryButton(text: "Button2", systemImage: "magnifyingglass", action: {})
-        MainButton(text: "Button3", action: {})
     }
     .padding(.horizontal, 15)
 }

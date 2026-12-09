@@ -4,7 +4,7 @@
 //
 //  Created by baptiste sansierra on 25/11/26.
 //
-//  Sign in with Apple: nonce, SignInViewModel, display name from Apple's full name.
+//  Sign in with Apple: nonce, AuthLandingViewModel, display name from Apple's full name.
 //  The success path is tested through `completeAppleSignIn`: `ASAuthorization` can't be built in tests.
 //
 
@@ -37,7 +37,7 @@ struct App_AppleNonce {
     }
 }
 
-// MARK: - SignInViewModel
+// MARK: - AuthLandingViewModel
 
 @MainActor
 struct UI_SignInWithApple {
@@ -45,10 +45,10 @@ struct UI_SignInWithApple {
     private let mock = MockContainer()
     private let authService = MockAuthService()
 
-    private func makeViewModel() -> SignInViewModel {
-        SignInViewModel(appContainer: mock.appContainer,
-                        authService: authService,
-                        coordinator: AuthCoordinator())
+    private func makeViewModel() -> AuthLandingViewModel {
+        AuthLandingViewModel(appContainer: mock.appContainer,
+                             authService: authService,
+                             coordinator: AuthCoordinator())
     }
 
     private var fullName: PersonNameComponents {
@@ -87,7 +87,6 @@ struct UI_SignInWithApple {
         vm.prepareAppleRequest(ASAuthorizationAppleIDProvider().createRequest())
         await vm.signInWithApple(.failure(ASAuthorizationError(.canceled)))
         #expect(vm.lastAppleError == nil)
-        #expect(vm.lastError == nil)
         #expect(authService.appleCalls.isEmpty)
     }
 
