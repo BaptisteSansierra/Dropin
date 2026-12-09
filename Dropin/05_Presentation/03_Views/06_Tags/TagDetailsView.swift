@@ -171,7 +171,14 @@ struct TagDetailsView: View {
             }
         } else {
             VStack(alignment: .leading) {
-                if activePlaces.count > 0 {
+                if activePlaces.count == 0 {
+                    Text("common.places")
+                        .textStyle(.formSectionTitle2)
+                        .textCase(.uppercase)
+                        .padding(.leading)
+                        .padding(.top, 10)
+                    placePlaceholder
+                } else {
                     Text("common.related_places")
                         .textStyle(.formSectionTitle2)
                         .textCase(.uppercase)
@@ -204,14 +211,33 @@ struct TagDetailsView: View {
                             .presentationCornerRadius(20)
                             .presentationBackground(.backgroundPrimary)
                     }
-                } else {
-                    Text("common.no_related_places")
-                        .textStyle(.formSectionTitle2)
-                        .padding(.leading, 40)
-                        .padding(.top, 30)
                 }
             }
         }
+    }
+    
+    private var placePlaceholder: some View {
+        VStack(spacing: 0) {
+            EmptyStateIcon(tint: viewModel.tag.color, size: .regular)
+            Text("tag_detail.place.placeholder.title_\("'\(viewModel.tag.name)'")")
+                .textStyle(.cardTitle)
+                .frame(maxWidth: .infinity, alignment: .center)
+                .multilineTextAlignment(.center)
+                .padding(.top, 10)
+            Text("tag_detail.place.placeholder.body")
+                .textStyle(.cardBody)
+                .frame(maxWidth: .infinity, alignment: .center)
+                .multilineTextAlignment(.center)
+                .padding(.top, 5)
+        }
+        .padding(.vertical, 20)
+        .padding(.horizontal, 10)
+        .background {
+            RoundedRectangle(cornerRadius: 8)
+                .fill(.clear)
+                .stroke(.textTertiary, style: StrokeStyle(dash: [2, 3]))
+        }
+        .padding(.horizontal, 15)
     }
 
     private func placeRow(_ place: PlaceUIModel) -> some View {
@@ -298,9 +324,16 @@ struct MockTagDetailsView: View {
     }
     
     init() {
+        #if false
         let mock = MockContainer()
         self.mock = mock
         self.tag = mock.getTagUIModel(1)
+        #else
+        self.mock = MockContainer(empty: true)
+        let t = Tag(name: "To see",
+                    color: ColorPalette.random(around: .yellow).hex)
+        self.tag = TagMapper.toUI(t)
+        #endif
     }
 }
 

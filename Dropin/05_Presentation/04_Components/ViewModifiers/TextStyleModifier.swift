@@ -62,6 +62,8 @@ enum TextStyle: String, CaseIterable {
     case tabBarImg
     case formFieldError
     case keyboardToolbarAction
+    case cardTitle
+    case cardBody
     case cardAction
     case cardPlaceholder
     case cardDescription
@@ -176,6 +178,10 @@ enum TextStyle: String, CaseIterable {
                 (Font.captionRegular, Color.destructive, nil, nil)
             case .keyboardToolbarAction:
                 (Font.bodySemibold, Color.dropinPrimary, nil, nil)
+            case .cardTitle:
+                (Font.subheadlineSemibold, Color.textPrimary, nil, nil)
+            case .cardBody:
+                (Font.footnote, Color.textSecondary, nil, nil)
             case .cardAction:
                 (Font.calloutSemibold, Color.dropinPrimary, nil, nil)
             case .cardPlaceholder:

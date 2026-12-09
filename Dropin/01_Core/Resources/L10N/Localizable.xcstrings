@@ -2338,6 +2338,54 @@
         }
       }
     },
+    "category_detail.place.placeholder.body" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose this category when you save or edit a place."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Elige esta categoría al guardar o editar un lugar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez cette catégorie quand vous enregistrez ou modifiez un lieu."
+          }
+        }
+      }
+    },
+    "category_detail.place.placeholder.title" : {
+
+    },
+    "category_detail.place.placeholder.title_%@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No places in %@ yet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aún no hay lugares en %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun lieu dans %@ pour l’instant"
+          }
+        }
+      }
+    },
     "category_form.error.name_duplicate" : {
       "localizations" : {
         "en" : {
@@ -13819,6 +13867,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Principal"
+          }
+        }
+      }
+    },
+    "tag_detail.place.placeholder.body" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose this tag when you save or edit a place."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Elige esta etiqueta al guardar o editar un lugar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez ce tag quand vous enregistrez ou modifiez un lieu."
+          }
+        }
+      }
+    },
+    "tag_detail.place.placeholder.title_%@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No place tagged with %@ yet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aún no hay lugares con la etiqueta %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun lieu avec le tag %@ pour l’instant"
           }
         }
       }

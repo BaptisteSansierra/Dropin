@@ -210,7 +210,14 @@ struct CategoryDetailsView: View {
             }
         } else {
             VStack(alignment: .leading) {
-                if activePlaces.count > 0 {
+                if activePlaces.count == 0 {
+                    Text("common.places")
+                        .textStyle(.formSectionTitle2)
+                        .textCase(.uppercase)
+                        .padding(.leading)
+                        .padding(.top, 10)
+                    placePlaceholder
+                } else {
                     Text("common.related_places")
                         .textStyle(.formSectionTitle2)
                         .textCase(.uppercase)
@@ -242,14 +249,33 @@ struct CategoryDetailsView: View {
                             .presentationCornerRadius(20)
                             .presentationBackground(.backgroundPrimary)
                     }
-                } else {
-                    Text("common.no_related_places")
-                        .textStyle(.formSectionTitle2)
-                        .padding(.leading, 40)
-                        .padding(.top, 30)
                 }
             }
         }
+    }
+    
+    private var placePlaceholder: some View {
+        VStack(spacing: 0) {
+            EmptyStateIcon(tint: viewModel.category.color, size: .regular)
+            Text("category_detail.place.placeholder.title_\("'\(viewModel.category.name)'")")
+                .textStyle(.cardTitle)
+                .frame(maxWidth: .infinity, alignment: .center)
+                .multilineTextAlignment(.center)
+                .padding(.top, 10)
+            Text("category_detail.place.placeholder.body")
+                .textStyle(.cardBody)
+                .frame(maxWidth: .infinity, alignment: .center)
+                .multilineTextAlignment(.center)
+                .padding(.top, 5)
+        }
+        .padding(.vertical, 20)
+        .padding(.horizontal, 10)
+        .background {
+            RoundedRectangle(cornerRadius: 8)
+                .fill(.clear)
+                .stroke(.textTertiary, style: StrokeStyle(dash: [2, 3]))
+        }
+        .padding(.horizontal, 15)
     }
     
     private func placeRow(_ place: PlaceUIModel) -> some View {
@@ -335,9 +361,16 @@ struct MockCategoryDetailsView: View {
     }
     
     init() {
-        let mock = MockContainer()
-        self.mock = mock
+        #if false
+        self.mock = MockContainer()
         self.category = mock.getCategoryUIModel(2)
+        #else
+        self.mock = MockContainer(empty: true)
+        let c = Category(name: "Restaurant",
+                         color: ColorPalette.random(around: .red).hex,
+                         icon: Icon(sf: "fork.knife.circle.fill")!)
+        self.category = CategoryMapper.toUI(c)
+        #endif
     }
 }
 

@@ -64,12 +64,9 @@ struct PlacesListView: View {
     // MARK: - Subviews
     private var contentView: some View {
         VStack(spacing: 0) {
-
             let searchedPlaces = viewModel.searchedPlaces(activePlaces)
-
             headerView(searchedPlaces.count)
                 .padding(.top, 10)
-            
             if activePlaces.count == 0 {
                 filterPlaceholderView
             } else if searchedPlaces.count == 0 {
@@ -226,26 +223,8 @@ struct PlacesListView: View {
             
             VStack {
                 Spacer()
-                ZStack {
-                    Circle()
-                        .fill(.dropinPrimary.opacity(0.15))
-                        .frame(width: 80)
-                    Image(systemName: "mappin.slash")
-                        .textStyle(.bodyBold, color: .dropinPrimary)
-                    Circle()
-                        .fill(ColorPalette.random(around: .yellow))
-                        .frame(width: 6)
-                        .offset(x: 25, y: -10)
-                    Circle()
-                        .fill(ColorPalette.random(around: .red))
-                        .frame(width: 4)
-                        .offset(x: -18, y: 23)
-                    Circle()
-                        .fill(ColorPalette.random(around: .blue))
-                        .frame(width: 7)
-                        .offset(x: -19, y: -20)
-                }
-                .padding(.bottom, 10)
+                EmptyStateIcon(decorated: true)
+                    .padding(.bottom, 10)
                 Text("placeholder.no_places.title")
                     .textStyle(.title2Semibold)
                     .frame(maxWidth: .infinity, alignment: .center)
