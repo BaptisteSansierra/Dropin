@@ -60,11 +60,17 @@ struct AddPlaceMenuView: View {
                 .padding(.top, 14)
                 .padding(.bottom, 6)
                 .accessibilityAddTraits(.isHeader)
-            row(title: "menu.new_place.adress", systemImage: "magnifyingglass", action: onSearch)
+            row(title: "menu.new_place.adress",
+                systemImage: "magnifyingglass",
+                action: onSearch)
             rowDivider
-            row(title: "menu.new_place.current", systemImage: "location.fill", action: onCurrentLocation)
+            row(title: "menu.new_place.current",
+                systemImage: "location.fill",
+                action: onCurrentLocation)
             rowDivider
-            row(title: "menu.new_place.drop_pin", systemImage: "mappin.and.ellipse", action: onDropPin)
+            row(title: "menu.new_place.drop_pin",
+                systemImage: "mappin.and.ellipse",
+                action: onDropPin)
             if showTip {
                 tipView
                     .padding(10)
@@ -91,14 +97,8 @@ struct AddPlaceMenuView: View {
     private func row(title: LocalizedStringKey, systemImage: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: Self.rowSpacing) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 10)
-                        .fill(.dropinPrimary.opacity(0.12))
-                        .frame(width: Self.iconTileSize, height: Self.iconTileSize)
-                    Image(systemName: systemImage)
-                        .textStyle(.subheadline, color: .dropinPrimary)
-                }
-                .accessibilityHidden(true)
+                IconTile(symbol: systemImage, size: Self.iconTileSize)
+                    .accessibilityHidden(true)
                 Text(title)
                     .textStyle(.body, color: .textPrimary)
                     .frame(maxWidth: .infinity, alignment: .leading)

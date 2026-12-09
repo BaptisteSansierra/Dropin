@@ -15,8 +15,9 @@ struct SettingsView: View {
     @Environment(AppSettings.self) private var appSettings
     
     // MARK: - private properties
-    private var rowHeight: CGFloat = 55
-    
+    private let rowHeight: CGFloat = 55
+    private let tileSize: CGFloat = 30
+
     // MARK: - init
     init(viewModel: SettingsViewModel, showingSideMenu: Binding<Bool>) {
         self.viewModel = viewModel
@@ -107,8 +108,10 @@ struct SettingsView: View {
                 
                 // Clustering
                 HStack(spacing: 12) {
-                    iconBadge(systemName: "rectangle.3.group",
-                              color: Color(rgba: "5B8B9E"))
+                    IconTile(symbol: "rectangle.3.group",
+                             color: Color(rgba: "#6F92C4"),
+                             style: .filled,
+                             size: tileSize)
                     Text("settings.clustering")
                         .textStyle(.settingTitle)
                     Spacer()
@@ -146,9 +149,9 @@ struct SettingsView: View {
                     exportData()
                 } label: {
                     HStack(spacing: 12) {
-                        iconBadge(systemName: "square.and.arrow.up",
-                                  color: .dropinPrimary.opacity(0.1),
-                                  badgeColor: .dropinPrimary)
+                        IconTile(symbol: "square.and.arrow.up",
+                                 style: .tinted,
+                                 size: tileSize)
                         Text("common.export")
                             .textStyle(.settingTitleAction)
                         Spacer()
@@ -168,9 +171,9 @@ struct SettingsView: View {
                     viewModel.presentImport()
                 } label: {
                     HStack(spacing: 12) {
-                        iconBadge(systemName: "square.and.arrow.down",
-                                  color: .dropinPrimary.opacity(0.1),
-                                  badgeColor: .dropinPrimary)
+                        IconTile(symbol: "square.and.arrow.down",
+                                 style: .tinted,
+                                 size: tileSize)
                         Text("common.import")
                             .textStyle(.settingTitleAction)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -187,9 +190,10 @@ struct SettingsView: View {
                     viewModel.showDeleteConfirmation = true
                 } label: {
                     HStack(spacing: 12) {
-                        iconBadge(systemName: "trash",
-                                  color: .destructive.opacity(0.1),
-                                  badgeColor: .destructive)
+                        IconTile(symbol: "trash",
+                                 color: .destructive,
+                                 style: .tinted,
+                                 size: tileSize)
                         Text("settings.reset_db")
                             .textStyle(.settingTitleAction, color: .destructive)
                         Spacer()
@@ -214,7 +218,7 @@ struct SettingsView: View {
                              action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 12) {
-                iconBadge(systemName: icon, color: iconColor)
+                IconTile(symbol: icon, color: iconColor, style: .filled, size: tileSize)
                 Text(title)
                     .textStyle(.settingTitle)
                     .foregroundStyle(.primary)
@@ -228,20 +232,6 @@ struct SettingsView: View {
         }
         .listRowBackground(isActive ? Color.accentColor.opacity(0.06) : Color(.secondarySystemGroupedBackground))
         .animation(.easeInOut(duration: 0.15), value: isActive)
-    }
-    
-    @ViewBuilder
-    private func iconBadge(systemName: String,
-                           color: Color,
-                           badgeColor: Color = .white) -> some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 7)
-                .fill(color)
-                .frame(width: 30, height: 30)
-            Image(systemName: systemName)
-                .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(badgeColor)
-        }
     }
     
     @ViewBuilder
