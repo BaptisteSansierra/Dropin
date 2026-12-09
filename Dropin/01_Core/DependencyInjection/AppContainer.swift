@@ -200,6 +200,9 @@ final class AppContainer {
     /// Current user's display name, e.g. for the share-sheet message's sender attribution.
     var currentDisplayName: String? { profileService.profile?.displayName }
 
+    /// Signed-in user id, nil when signed out
+    var currentUserId: UUID? { authService.session?.userId }
+
     func loadProfile() async {
         await profileService.load()
         if let pendingDisplayName, !pendingDisplayName.isEmpty {

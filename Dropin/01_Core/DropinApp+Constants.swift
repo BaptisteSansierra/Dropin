@@ -102,5 +102,7 @@ extension DropinApp {
         
         static let categoryTagTipCollapsed = "tips.category_tag_info_collapsed"
         static let longPressLearned = "tips.long_press_learned"
+        /// + ".<userId>": the get started card was shown to this user (on this device)
+        static let getStartedShownPrefix = "onboarding.get_started_shown"
     }
 }

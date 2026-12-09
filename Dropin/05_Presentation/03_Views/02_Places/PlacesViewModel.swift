@@ -74,6 +74,9 @@ import MapKit
     /// Location access not granted alert toggle
     var showAuthLocAlert = false
 
+    /// show/hide the one-time get started card (new account with no place)
+    var showingGetStarted = false
+
     // MARK: un-tracked properties
     @ObservationIgnored private var appContainer: AppContainer
     @ObservationIgnored var locationManager: LocationManager
@@ -100,6 +103,43 @@ import MapKit
     // MARK: actions
     func updateMapAnnotations() {
         mapReloadGen &+= 1   // force the MKMap annotations update
+    }
+
+    // MARK: get started
+    /// First word of the display name, for the get started title
+    var firstName: String? {
+        appContainer.currentDisplayName?
+            .split(separator: " ")
+            .first
+            .map(String.init)
+    }
+
+    private var getStartedShownKey: String? {
+        appContainer.currentUserId.map { "\(DropinApp.userDefaultsKeys.getStartedShownPrefix).\($0.uuidString)" }
+    }
+
+    /// Shows the get started card if the user has no place and never saw it.
+    /// Call after a successful sync only: before the first pull, an existing account has no local place
+    func showGetStartedIfNeeded() {
+        guard !showingGetStarted,
+              activePlaces.isEmpty,
+              let key = getStartedShownKey,
+              !UserDefaults.standard.bool(forKey: key) else { return }
+        showingGetStarted = true
+    }
+
+    /// The card is never shown again for this user once a choice is picked (even if the import is cancelled)
+    func completeGetStarted(import: Bool) {
+        if let key = getStartedShownKey {
+            UserDefaults.standard.set(true, forKey: key)
+        }
+        showingGetStarted = false
+        guard `import` else { return }
+        Task {
+            // Let the card dismiss animation end first
+            try? await Task.sleep(for: .seconds(0.35))
+            appContainer.importPresenter.presentBrowse()
+        }
     }
 
     // MARK: UI Child

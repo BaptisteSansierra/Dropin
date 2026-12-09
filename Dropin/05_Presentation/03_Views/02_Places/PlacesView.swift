@@ -50,7 +50,8 @@ struct PlacesView: View {
                         Spacer()
                     }
                     .ignoresSafeArea(edges: .top)
-                     
+
+                    getStartedOverlay
                 }
                 .onAppear {
                     onAppearCallback()
@@ -58,13 +59,18 @@ struct PlacesView: View {
             }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                DropinToolbar.Burger(showingSideMenu: $showingSideMenu)
+                // Hidden behind the get started card
+                if !viewModel.showingGetStarted {
+                    DropinToolbar.Burger(showingSideMenu: $showingSideMenu)
+                }
                 
                 DropinToolbar.Logo()
 
-                ToolbarItemGroup(placement: .topBarTrailing) {
-                    trailingToolbarContent
-                        .tint(.dropinPrimary)
+                if !viewModel.showingGetStarted {
+                    ToolbarItemGroup(placement: .topBarTrailing) {
+                        trailingToolbarContent
+                            .tint(.dropinPrimary)
+                    }
                 }
             }
             .navigationDestination(for: NavigationItem.self) { navigationItem in
@@ -90,6 +96,8 @@ struct PlacesView: View {
             .onChange(of: viewModel.syncStatus.lastSyncedAt) {
                 Task {
                     await reloadPlaces()
+                    // Only after a successful sync: before the first pull, an existing account has no local place
+                    viewModel.showGetStartedIfNeeded()
                 }
             }
             .onChange(of: viewModel.importsEventProvider.lastImportedAt) {
@@ -175,6 +183,23 @@ struct PlacesView: View {
         }
     }
 
+    /// Not dismissable: the overlay swallows taps, the user has to pick a choice
+    private var getStartedOverlay: some View {
+        ZStack {
+            if viewModel.showingGetStarted {
+                Color.overlayAlphaLayer
+                    .ignoresSafeArea()
+                    .transition(.opacity)
+                GetStartedCard(firstName: viewModel.firstName,
+                               onImport: { viewModel.completeGetStarted(import: true) },
+                               onStartFromScratch: { viewModel.completeGetStarted(import: false) })
+                .padding(.horizontal, 20)
+                .transition(.scale(scale: 0.95).combined(with: .opacity))
+            }
+        }
+        .animation(.spring(duration: 0.35), value: viewModel.showingGetStarted)
+    }
+
     private var customTabView: some View {
         VStack(spacing: 0) {
             Spacer()
@@ -208,6 +233,9 @@ struct PlacesView: View {
                     .onTapGesture {
                         viewModel.showingCreatePlaceMenu.toggle()
                     }
+                    // Hidden behind the get started card
+                    .opacity(viewModel.showingGetStarted ? 0 : 1)
+                    .animation(.spring(duration: 0.3), value: viewModel.showingGetStarted)
                     Spacer()
                 }
                 .rotationEffect(.radians(viewModel.selectedTab == 0 ? .pi : 0))
