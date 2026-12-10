@@ -9,14 +9,16 @@ import SwiftUI
 
 @MainActor
 @Observable class SettingsViewModel {
-
+    
     var mapEditMode = MapEditSettingsMode.none
     var exportedTemporaryFile: IdentifiableURL?
     var isExporting = false
     var showDeleteConfirmation: Bool = false
     var genericError: GenericError? = nil
     var coordinator: SettingsCoordinator
-
+    var nPlaces: Int = 0
+    var isGuest: Bool { isGuestProvider() }
+    
     @ObservationIgnored private var appContainer: AppContainer
     @ObservationIgnored private var fetchPlaces: FetchPlaces
     @ObservationIgnored private var fetchCategories: FetchCategories
@@ -24,7 +26,9 @@ import SwiftUI
     @ObservationIgnored private var importPresenter: ImportPresenter
     @ObservationIgnored private var deleteLibrary: DeleteLibrary
     @ObservationIgnored private var sync: any SyncServicePausableProtocol
-
+    @ObservationIgnored private let isGuestProvider: () -> Bool
+    @ObservationIgnored private let onSignIn: () -> Void
+    
     init(_ appContainer: AppContainer,
          coordinator: SettingsCoordinator,
          importPresenter: ImportPresenter,
@@ -32,7 +36,9 @@ import SwiftUI
          fetchCategories: FetchCategories,
          fetchTags: FetchTags,
          deleteLibrary: DeleteLibrary,
-         sync: any SyncServicePausableProtocol) {
+         sync: any SyncServicePausableProtocol,
+         isGuest: @escaping () -> Bool,
+         onSignIn: @escaping () -> Void) {
         self.appContainer = appContainer
         self.coordinator = coordinator
         self.importPresenter = importPresenter
@@ -41,13 +47,15 @@ import SwiftUI
         self.fetchTags = fetchTags
         self.deleteLibrary = deleteLibrary
         self.sync = sync
+        self.isGuestProvider = isGuest
+        self.onSignIn = onSignIn
     }
-
+    
     // MARK: - navigation
     func presentImport() {
         importPresenter.presentBrowse()
     }
-
+    
     // MARK: - actions
     func export() async {
         isExporting = true
@@ -68,10 +76,21 @@ import SwiftUI
             genericError = .unexpected(error)
         }
     }
-
+    
     func resetDatabase() async throws {
         try await sync.withPausedPushes {
             try await deleteLibrary()
         }
+    }
+    
+    func countPlaces() async {
+        do {
+            nPlaces = try await fetchPlaces().count
+        } catch { /*Silent*/ }
+    }
+    
+    /// Guest: back to the auth flow
+    func signIn() {
+        onSignIn()
     }
 }

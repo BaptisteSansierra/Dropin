@@ -46,7 +46,8 @@ struct ProfileBadgeView: View {
     // MARK: body
     var body: some View {
         Circle()
-            .fill(gradient)
+            //.fill(gradient)
+            .fill(.dropinPrimary)
             .stroke(stroke, lineWidth: 0.1)
             .overlay {
                 Text(initials)

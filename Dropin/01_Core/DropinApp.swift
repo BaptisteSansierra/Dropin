@@ -56,22 +56,28 @@ struct DropinApp: App {
             case .loading:
                 SplashView()
             case .signedOut:
-                //vm.appContainer.createSignInView()
-                // TODO: guest mode (DropinApp.featureFlags.isGuestModeEnabled)
-                vm.appContainer.createAuthLandingView(onContinueWithoutAccount: {})
-                    // A file opened during the session restore can't be imported
-                    .onAppear {
-                        vm.signedOutAppeared()
-                    }
-                    // Auth email link (confirmation, password reset) being verified
-                    .overlay {
-                        if vm.isVerifyingAuthLink {
-                            ZStack {
-                                Color.overlayAlphaLayer
-                                DropinLoader(style: .overlay, caption: "auth.link.verifying")
-                            }
-                            .ignoresSafeArea()
+                vm.appContainer.createAuthLandingView(onContinueWithoutAccount: {
+                    Task { await vm.appContainer.enterGuestMode() }
+                })
+                // A file opened during the session restore can't be imported
+                .onAppear {
+                    vm.signedOutAppeared()
+                }
+                // Auth email link (confirmation, password reset) being verified
+                .overlay {
+                    if vm.isVerifyingAuthLink {
+                        ZStack {
+                            Color.overlayAlphaLayer
+                            DropinLoader(style: .overlay, caption: "auth.link.verifying")
                         }
+                        .ignoresSafeArea()
+                    }
+                }
+            case .guest:
+                vm.appContainer.createRootView()
+                    // A file opened during the session restore is presented now, guests import locally
+                    .onAppear {
+                        vm.signedInAppeared()
                     }
             case .signedIn(let signingOut):
                 ZStack {

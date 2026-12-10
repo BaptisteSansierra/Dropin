@@ -114,12 +114,18 @@ import MapKit
             .map(String.init)
     }
 
+    /// Guest mode: local data only, no sync
+    var isGuest: Bool { appContainer.isGuest }
+
     private var getStartedShownKey: String? {
-        appContainer.currentUserId.map { "\(DropinApp.userDefaultsKeys.getStartedShownPrefix).\($0.uuidString)" }
+        let prefix = DropinApp.userDefaultsKeys.getStartedShownPrefix
+        if isGuest { return "\(prefix).guest" }
+        return appContainer.currentUserId.map { "\(prefix).\($0.uuidString)" }
     }
 
     /// Shows the get started card if the user has no place and never saw it.
-    /// Call after a successful sync only: before the first pull, an existing account has no local place
+    /// Signed in: call after a successful sync only, before the first pull an existing account has no local place.
+    /// Guest: call once places are loaded
     func showGetStartedIfNeeded() {
         guard !showingGetStarted,
               activePlaces.isEmpty,

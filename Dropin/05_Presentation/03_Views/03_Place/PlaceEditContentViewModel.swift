@@ -36,6 +36,8 @@ import NoFlyZone
     var showingImagePicker: Bool = false
     var showingCamera: Bool = false
     var showingImageSourceMenu: Bool = false
+    /// Photos need an account
+    var isGuest: Bool { appContainer.isGuest }
     var selectedImageId: UUID? = nil
     // NoFlyZone states
     var noFlyZoneEnabled: Bool = false

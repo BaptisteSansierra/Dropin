@@ -44,7 +44,6 @@ struct SideMenuView: View {
                     .onTapGesture {
                         showingSideMenu = false
                     }
-                
                 HStack {
                     ZStack{
                         Rectangle()
@@ -64,6 +63,9 @@ struct SideMenuView: View {
                 .transition(edgeTransition)
             }
         }
+        .task {
+            await viewModel.countPlaces()
+        }
         .gesture(leftSwipeGesture)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         .animation(.easeInOut, value: showingSideMenu)
@@ -72,10 +74,16 @@ struct SideMenuView: View {
     // MARK: - Subviews
     var content: some View {
         VStack(spacing: 0) {
-            headerCardView
-                .padding(.top, 15)
-                .padding(.bottom, 30)
-                .padding(.horizontal, 15)
+            Group {
+                if viewModel.isGuest {
+                    guestHeaderCardView
+                } else {
+                    headerCardView
+                }
+            }
+            .padding(.top, 15)
+            .padding(.bottom, 30)
+            .padding(.horizontal, 15)
             sectionsView
             Spacer()
             footerView
@@ -108,7 +116,7 @@ struct SideMenuView: View {
         }
         .padding(.vertical, 20)
         .background {
-            RoundedRectangle(cornerRadius: 8)
+            RoundedRectangle(cornerRadius: 15)
                 .fill(.surface1)
                 .stroke(.hairline)
                 .shadow(color: .textPrimary.opacity(0.08), radius: 10, x: 0, y: 8)
@@ -120,6 +128,14 @@ struct SideMenuView: View {
         }
     }
     
+    /// Guest mode: no profile, tap to sign in
+    private var guestHeaderCardView: some View {
+        GuestCardView(context: .sideMenu, nPlaces: viewModel.nPlaces) {
+            showingSideMenu = false
+            viewModel.signIn()
+        }
+    }
+
     private var sectionsView: some View {
         VStack(spacing: 0) {
             let rowHeight: CGFloat = 50
@@ -209,87 +225,31 @@ struct SideMenuView: View {
     }
     
     private var footerView: some View {
-        //ZStack {
-//            HStack {
-//                DropinLogo(variant: logoVariant,
-//                           lineWidthMuliplier: 1.5,
-//                           pinSizeMuliplier: 1.5)
-//                    .frame(width: 25, height: 25)
-//                    .padding(.leading, 30)
-//                Spacer()
-//            }
-//            .contentShape(Rectangle())
-//            .onTapGesture {
-//                logoVariant = DropinLogo.Variant.random(excluded: logoVariant)
-//            }
-            
-            VStack(spacing: 0) {
-                Rectangle()
-                    .foregroundStyle(.dropinPrimary)
-                    .frame(height: 0.5)
-                
-                DropinLogo(variant: logoVariant,
-                           lineWidthMuliplier: 1.5,
-                           pinSizeMuliplier: 1.5)
-                    .frame(width: 25, height: 25)
-                    .padding(.top, 10)
-                    .padding(.bottom, 0)
-                    .onTapGesture {
-                        logoVariant = DropinLogo.Variant.random(excluded: logoVariant)
-                    }
-                
-                Text("developed_by \(DropinApp.strings.developer)")
-                    .font(.captionRegular)
-                    .padding(.top, 10)
-                    .padding(.bottom, 10)
-                
-                Text(verbatim: "v\(appVersion)(\(appBuild))")
-                    .font(.caption2Light)
-                    .padding(.bottom, 20)
-            }
-        //}
-    }
-
-
-    // Legacy logo header — kept for reference; the profile-aware version above
-    // replaces it. Delete once we're sure we're not reverting.
-    /*
-    var header: some View {
-        ZStack {
+        VStack(spacing: 0) {
             Rectangle()
                 .foregroundStyle(.dropinPrimary)
-            VStack {
-                Spacer()
-                    .frame(height: 70)
-                HStack(alignment: .center) {
-                    ZStack(alignment: .center) {
-                        Circle()
-                            .foregroundStyle(.backgroundPrimary)
-                            .frame(width: 60, height: 60)
-                        DropinLogo(variant: logoVariant,
-                                   lineWidthMuliplier: 2,
-                                   pinSizeMuliplier: 1.5)
-                            .frame(width: 50, height: 50)
-                    }
-                    .padding(.leading, 25)
-                    .padding(.trailing, 25)
-
-                    Text(verbatim: DropinApp.strings.app)
-                        .foregroundStyle(.backgroundPrimary)
-                        .font(.largeTitleSemibold)
-
-                    Spacer()
-                }
+                .frame(height: 0.5)
+            
+            DropinLogo(variant: logoVariant,
+                       lineWidthMuliplier: 1.5,
+                       pinSizeMuliplier: 1.5)
+                .frame(width: 25, height: 25)
+                .padding(.top, 10)
+                .padding(.bottom, 0)
                 .onTapGesture {
                     logoVariant = DropinLogo.Variant.random(excluded: logoVariant)
                 }
-
-                Spacer()
-            }
+            
+            Text("developed_by \(DropinApp.strings.developer)")
+                .font(.captionRegular)
+                .padding(.top, 10)
+                .padding(.bottom, 10)
+            
+            Text(verbatim: "v\(appVersion)(\(appBuild))")
+                .font(.caption2Light)
+                .padding(.bottom, 20)
         }
-        .frame(height: 160)
     }
-    */
     
     // MARK: - Gestures
     private var leftSwipeGesture: some Gesture {
@@ -326,9 +286,6 @@ struct MockSideMenuView: View {
                                                  showingProfile: $showingProfile)
         }
         .task {
-            // Load john does' profile
-            self.mock.loadProfile()
-
             // Show menu
             self.showingSideMenu = true
         }
@@ -340,7 +297,7 @@ struct MockSideMenuView: View {
     init() {
         self.showingSideMenu = false
         self.sideMenuContext = .main
-        self.mock = MockContainer()
+        self.mock = MockContainer(empty: true, guest: true)
     }
 }
 

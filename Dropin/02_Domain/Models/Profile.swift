@@ -32,10 +32,10 @@ struct Profile: Hashable, Sendable {
     
     func withDisplayName(_ displayName: String?) -> Profile {
         Profile(id: id,
-                      email: email,
-                      displayName: displayName,
-                      plan: plan,
-                      createdAt: createdAt,
-                      updatedAt: Date.now)
+                email: email,
+                displayName: displayName,
+                plan: plan,
+                createdAt: createdAt,
+                updatedAt: Date.now)
     }
 }

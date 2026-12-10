@@ -252,7 +252,7 @@ import TipKit
 
     private func handleOpenedFile(_ copy: URL) {
         switch appContainer.authState {
-            case .signedIn(signingOut: false):
+            case .signedIn(signingOut: false), .guest:
                 appContainer.importPresenter.presentFile(copy)
             case .loading:
                 // Restore in flight: decided by signedInAppeared / signedOutAppeared
@@ -310,6 +310,10 @@ import TipKit
                 // Restore in flight: decided by signedInAppeared / signedOutAppeared
                 waitingAuthLink = link
             case .signedOut:
+                Task { await useAuthLink(link) }
+            case .guest:
+                // The link signs in (or opens a password recovery) through the auth flow
+                appContainer.leaveGuestMode()
                 Task { await useAuthLink(link) }
             case .signedIn:
                 switch link.kind {

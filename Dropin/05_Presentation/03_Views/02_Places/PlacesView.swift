@@ -110,6 +110,10 @@ struct PlacesView: View {
         .task {
             Task {
                 try await viewModel.loadPlaces()
+                // Guests never sync: decided on the local places
+                if viewModel.isGuest {
+                    viewModel.showGetStartedIfNeeded()
+                }
             }
         }
         .accentColor(.dropinSecondary)

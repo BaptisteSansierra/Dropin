@@ -134,6 +134,18 @@ struct PlaceSheetView: View {
         .alertOk(isPresented: shareErrorPresented,
                  title: "place_sheet.share.error.title",
                  body: LocalizedStringKey(viewModel.shareErrorMsg ?? ""))
+        .alert("place_sheet.share.guest.title", isPresented: $viewModel.showingGuestShareAlert) {
+            Button("auth.signin") {
+                dismiss()
+                Task {
+                    try await Task.sleep(for: .seconds(0.2))
+                    viewModel.signIn()
+                }
+            }
+            Button("common.close", role: .cancel) {}
+        } message: {
+            Text("place_sheet.share.guest.body")
+        }
         .alertOk(isPresented: isPresentingError,
                  title: errorTitle(),
                  body: errorBody())
@@ -673,6 +685,11 @@ struct PlaceSheetView: View {
     }
 
     private func share() {
+        guard !viewModel.isGuest else {
+            // Sharing needs an account
+            viewModel.showingGuestShareAlert = true
+            return
+        }
         Task {
             await viewModel.share(place: place)
         }

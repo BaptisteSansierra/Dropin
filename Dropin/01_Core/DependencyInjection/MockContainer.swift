@@ -22,9 +22,15 @@ final class MockContainer {
     let reachabilityService: any ReachabilityServiceProtocol = StubReachabilityService()
     let profileService: StubProfileService = StubProfileService()
     
-    init(empty: Bool = false) {
+    init(empty: Bool = false, guest: Bool = false) {
         addressLookupService = AddressLookupService(locationManager: locationManager)
         
+        if guest {
+            // Set guest 
+            UserDefaults.standard.set(true,
+                                      forKey: DropinApp.userDefaultsKeys.guestMode)
+        }
+
         do {
             // Create a mock database
             let modelConfiguration = ModelConfiguration(isStoredInMemoryOnly: true)
@@ -49,6 +55,16 @@ final class MockContainer {
                                              reachabilityService: reachabilityService,
                                              profileService: profileService,
                                              authService: StubAuthService())
+            
+            if guest {
+                // mark the authState as not isRestoring
+                Task {
+                    await self.appContainer.restoreSession()
+                }
+            } else {
+                // Load john does' profile
+                self.loadProfile()
+            }
             
         } catch {
             fatalError("couldn't create mock data \(error)")

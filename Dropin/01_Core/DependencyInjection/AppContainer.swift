@@ -193,6 +193,9 @@ final class AppContainer {
 
     /// Signed in (sign-in, sign-up or restored session): re-enables sync stopped by a previous sign-out, then syncs.
     func startSync() async {
+        // Signed in from guest mode: the guest data stays local, never pushed
+        // TODO: guest data upgrade (export, pull, import), before syncing
+        authStatus.isGuest = false
         syncService.start()
         await syncService.syncAll()
     }
@@ -215,9 +218,37 @@ final class AppContainer {
     }
 
     func restoreSession() async {
+        Log.debug("> restoreSession")
         authStatus.isRestoring = true
         await authService.restoreSession()
+        if case .guest = authStatus.state {
+            // Nothing may be pushed or pulled without a session
+            await syncService.stop()
+        }
         authStatus.isRestoring = false
+    }
+
+    // MARK: - guest mode
+
+    /// The app is used without an account
+    var isGuest: Bool {
+        if case .guest = authStatus.state {
+            return true
+        }
+        return false
+    }
+
+    /// "Continue without an account": local data only, sync stopped
+    func enterGuestMode() async {
+        await syncService.stop()
+        authStatus.isGuest = true
+    }
+
+    /// Guest wants to sign in: back to the auth flow, local data is kept
+    func leaveGuestMode() {
+        authCoordinator.popToRoot()
+        appContext.currentSideMenuContext = .main
+        authStatus.isGuest = false
     }
 
     func rememberMapRegion(_ region: MKCoordinateRegion?) {
@@ -399,7 +430,10 @@ final class AppContainer {
                             currentSideMenuContext: Binding<SideMenuContext>,
                             showingProfile: Binding<Bool>) -> SideMenuView {
         let vm = SideMenuViewModel(profileService: profileService,
-                                   showingProfile: showingProfile)
+                                   isGuest: { [weak self] in self?.isGuest ?? false },
+                                   showingProfile: showingProfile,
+                                   onSignIn: { [weak self] in self?.leaveGuestMode() },
+                                   fetchPlaces: FetchPlaces(repository: placeRepository))
         return SideMenuView(viewModel: vm,
                             showingSideMenu: showingSideMenu,
                             currentSideMenuContext: currentSideMenuContext)
@@ -714,7 +748,9 @@ final class AppContainer {
                                                                 placeRepository: placeRepository,
                                                                 categoryRepository: categoryRepository,
                                                                 tagRepository: tagRepository),
-                                   sync: syncService)
+                                   sync: syncService,
+                                   isGuest: { [weak self] in self?.isGuest ?? false },
+                                   onSignIn: { [weak self] in self?.leaveGuestMode() })
         return SettingsView(viewModel: vm, showingSideMenu: showingSideMenu)
     }
 

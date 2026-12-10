@@ -787,7 +787,9 @@ extension PlaceEditContentView {
     
     private var imagesCardView: some View {
         cardView(title: "common.photos") {
-            if place.images.count == 0 {
+            if viewModel.isGuest {
+                guestImagesCardView
+            } else if place.images.count == 0 {
                 noImagesCardView
             } else {
                 imagesContentCardView
@@ -812,6 +814,20 @@ extension PlaceEditContentView {
         .padding(.bottom, inCardBottomMargin)
     }
     
+    /// Guest mode: photos need an account
+    private var guestImagesCardView: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "lock")
+                .textStyle(.body, color: .textTertiary)
+                .accessibilityHidden(true)
+            Text("place_edit.images_guest")
+                .textStyle(.cardDescription)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.top, inCardTopMargin)
+        .padding(.bottom, inCardBottomMargin)
+    }
+
     private var imagesContentCardView: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 12) {

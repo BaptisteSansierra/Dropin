@@ -31,6 +31,10 @@ struct SettingsView: View {
                 Color.backgroundPrimary
                     .ignoresSafeArea()
                 ScrollView {
+                    if viewModel.isGuest {
+                        guestSection
+                            .padding(.top, 15)
+                    }
                     mapConfigSection
                         .padding(.top, 15)
                         .padding(.bottom, 15)
@@ -55,9 +59,27 @@ struct SettingsView: View {
             .overlay(content: deleteDatabaseOverlay)
         }
         .alertError(error: $viewModel.genericError)
+        .task {
+            await viewModel.countPlaces()
+        }
     }
     
     // MARK: - subviews
+    private var guestSection: some View {
+        VStack(spacing: 0) {
+            Text("common.account")
+                .textStyle(.formSectionTitle)
+                .textCase(.uppercase)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.bottom, 10)
+            GuestCardView(context: .settings,
+                          nPlaces: viewModel.nPlaces,
+                          action: {
+                viewModel.signIn()
+            })
+        }
+    }
+    
     private var mapConfigSection: some View {
         VStack(spacing: 0) {
             Text("settings.section.map_config")

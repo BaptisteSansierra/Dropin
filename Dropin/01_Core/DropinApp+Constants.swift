@@ -39,7 +39,7 @@ extension DropinApp {
     }
     struct featureFlags {
         /// "Continue without an account" on the auth landing
-        static let isGuestModeEnabled = false
+        static let isGuestModeEnabled = true
     }
     struct defaults {
         static let minimumPasswordLength: Int = 8
@@ -99,6 +99,7 @@ extension DropinApp {
         static let lastSyncedAt = "service.sync.last"
         static let currentSpaceId = "space.current"
         static let passwordRecoveryPending = "service.auth.recovery_pending"
+        static let guestMode = "service.auth.guest_mode"
         
         static let categoryTagTipCollapsed = "tips.category_tag_info_collapsed"
         static let longPressLearned = "tips.long_press_learned"

@@ -42,6 +42,9 @@ import MapKit
     var shareMessage: String = ""
     var shareSubject: String = ""
     var shareErrorMsg: String? = nil
+    var isGuest: Bool { appContainer.isGuest }
+    /// Guest mode: sharing needs an account, the alert offers to sign in
+    var showingGuestShareAlert: Bool = false
 
     var resolvedMapItem: MKMapItem?
     var presentedMapItem: MKMapItem?
@@ -138,6 +141,11 @@ import MapKit
         UIApplication.shared.open(url)
     }
     
+    /// Leaves guest mode: the root switches to the auth flow
+    func signIn() {
+        appContainer.leaveGuestMode()
+    }
+
     func share(place: PlaceUIModel) async {
         shareErrorMsg = nil
         isSharing = true
