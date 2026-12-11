@@ -100,6 +100,8 @@ struct DropinApp: App {
                 .onChange(of: signingOut) {
                     if signingOut { vm.signOutStarted() }
                 }
+                // Signed in from guest mode: what to do with the guest data
+                .guestDataPrompts(vm.appContainer.guestDataService)
                 .onAppear {
                     // The sign-in field can still hold the keyboard (password manager fill) when the auth flow is swapped out
                     UIApplication.dismissKeyboard()

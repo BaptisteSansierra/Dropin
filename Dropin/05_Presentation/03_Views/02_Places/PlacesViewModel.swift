@@ -127,7 +127,9 @@ import MapKit
     /// Signed in: call after a successful sync only, before the first pull an existing account has no local place.
     /// Guest: call once places are loaded
     func showGetStartedIfNeeded() {
+        // Guest data waiting: it's imported or the user is asked about it
         guard !showingGetStarted,
+              !appContainer.hasPendingGuestData,
               activePlaces.isEmpty,
               let key = getStartedShownKey,
               !UserDefaults.standard.bool(forKey: key) else { return }

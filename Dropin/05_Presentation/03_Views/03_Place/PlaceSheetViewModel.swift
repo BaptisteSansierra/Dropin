@@ -143,7 +143,7 @@ import MapKit
     
     /// Leaves guest mode: the root switches to the auth flow
     func signIn() {
-        appContainer.leaveGuestMode()
+        Task { await appContainer.leaveGuestMode() }
     }
 
     func share(place: PlaceUIModel) async {

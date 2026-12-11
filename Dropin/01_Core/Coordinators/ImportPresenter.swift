@@ -18,6 +18,7 @@ protocol ImportsEventProvider {
 @Observable final class ImportPresenter: ImportsEventProvider {
 
     // MARK: - public state
+    // updating `lastImportedAt` triggers places reload
     private(set) var lastImportedAt: Date?
     
     // MARK: - public properties
@@ -57,6 +58,11 @@ protocol ImportsEventProvider {
     /// Sign out: stops and closes whatever is presented
     func cancel() {
         window?.cancelImport()
+    }
+
+    /// Import run outside the import flow (guest data): update lastImportedAt so the places screens reload
+    func didImport() {
+        lastImportedAt = Date()
     }
 
     // MARK: - Private

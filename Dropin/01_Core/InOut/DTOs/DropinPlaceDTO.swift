@@ -9,7 +9,8 @@ import Foundation
 import CoreLocation
 
 /// .dropin wire format for a place.
-/// Carries no id and no dates: the importer assigns a fresh identity (cf. ImportDropinService).
+/// Carries no id: the importer assigns a fresh identity (cf. ImportDropinService).
+/// Dates only on demand (guest data): createdAt, importedAt, importSrc.
 /// Relationships refer to the file-local ids of DropinTagDTO / DropinCategoryDTO.
 struct DropinPlaceDTO: Codable, Sendable {
 
@@ -25,6 +26,10 @@ struct DropinPlaceDTO: Codable, Sendable {
     var email: [String]
     var url: [String]
     var notes: String?
+    // Optional metadata, only exported on demand (guest data)
+    var createdAt: Date?
+    var importedAt: Date?
+    var importSrc: ImportSource?
 
     enum CodingKeys: String, CodingKey {
         case name
@@ -39,9 +44,13 @@ struct DropinPlaceDTO: Codable, Sendable {
         case email
         case url
         case notes
+        case createdAt
+        case importedAt
+        case importSrc
     }
 
-    init(_ place: Place) {
+    /// `metadata`: exports createdAt, importedAt, importSrc
+    init(_ place: Place, metadata: Bool = false) {
         self.name = place.name
         self.coordinates = place.coordinates
         self.address = place.address
@@ -54,10 +63,16 @@ struct DropinPlaceDTO: Codable, Sendable {
         self.email = place.email
         self.url = place.url
         self.notes = place.notes
+        if metadata {
+            self.createdAt = place.createdAt
+            self.importedAt = place.importedAt
+            self.importSrc = place.importSrc
+        }
     }
 
-    /// Creates a new domain place: fresh id, every date set to `importDate`
-    func toDomain(tags: [Tag], category: Category?, importDate: Date) -> Place {
+    /// Creates a new domain place: fresh id, `createdAt` from the file else `importDate`, `updatedAt` = `importDate`.
+    /// `stampImported`: importedAt / importSrc = `importDate` / .dropin, else taken from the file
+    func toDomain(tags: [Tag], category: Category?, importDate: Date, stampImported: Bool = true) -> Place {
         Place(id: UUID(),
               name: name,
               coordinates: coordinates,
@@ -72,10 +87,10 @@ struct DropinPlaceDTO: Codable, Sendable {
               email: email,
               url: url,
               notes: notes,
-              createdAt: importDate,
+              createdAt: createdAt ?? importDate,
               updatedAt: importDate,
               deletedAt: nil,
-              importedAt: importDate,
-              importSrc: .dropin)
+              importedAt: stampImported ? importDate : importedAt,
+              importSrc: stampImported ? .dropin : importSrc)
     }
 }

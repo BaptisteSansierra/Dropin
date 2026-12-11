@@ -16,6 +16,11 @@ import SwiftUI
     var searchText: String = ""
     var syncStatus: SyncStatus
 
+    /// Guest data being added after a sign-in: shown in the syncing label
+    var isAddingGuestData: Bool { appContainer.guestDataService.isAdding }
+    /// The syncing label is visible
+    var showsSyncing: Bool { syncStatus.isSyncing || isAddingGuestData }
+
     // MARK: un-tracked properties
     @ObservationIgnored private var appContainer: AppContainer
     @ObservationIgnored let locationManager: LocationManager

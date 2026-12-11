@@ -237,7 +237,7 @@ struct PlacesMapView: View {
     }
     
     private var syncingView: some View {
-        Text("main.syncing")
+        Text(viewModel.isAddingGuestData ? LocalizedStringKey("guest_data.adding") : "main.syncing")
             .textStyle(.caption2)
             .padding(.horizontal, 6)
             .padding(.vertical, 4)
@@ -251,8 +251,8 @@ struct PlacesMapView: View {
                 Capsule()
                     .fill(.surface1)
             }
-            .opacity(viewModel.syncStatus.isSyncing ? 1 : 0)
-            .animation(.easeInOut(duration: 0.3), value: viewModel.syncStatus.isSyncing)
+            .opacity(viewModel.showsSyncing ? 1 : 0)
+            .animation(.easeInOut(duration: 0.3), value: viewModel.showsSyncing)
     }
 
     #if false

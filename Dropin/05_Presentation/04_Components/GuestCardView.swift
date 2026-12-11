@@ -71,7 +71,7 @@ struct GuestCardView: View {
                     Spacer()
                     Image(systemName: "chevron.right")
                         .textStyle(.sidebarSubtitle, color: .textTertiary)
-                        .padding(.leading, 5)
+                        .padding(.leading, 8)
                         .padding(.trailing, 10)
                 }
             }

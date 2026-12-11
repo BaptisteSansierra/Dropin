@@ -81,10 +81,11 @@ struct PlacesListView: View {
                     .padding(.horizontal)
                     .padding(.bottom, 20)
                 }
+                .safeAreaPadding(.bottom, DropinApp.ui.mainTabBarHeight)
                 .ignoresSafeArea(edges: .bottom)
             }
         }
-        .safeAreaPadding(.bottom, DropinApp.ui.mainTabBarHeight)
+        //.safeAreaPadding(.bottom, DropinApp.ui.mainTabBarHeight)
         .animation(.default, value: searchFocus)
         .background(.backgroundPrimary)
         .accessibilityElement(children: .contain)
@@ -168,7 +169,7 @@ struct PlacesListView: View {
                     .padding(.top)
             }
             syncingView
-                .animation(.easeInOut(duration: 0.3), value: viewModel.syncStatus.isSyncing)
+                .animation(.easeInOut(duration: 0.3), value: viewModel.showsSyncing)
                 .padding(.leading)
         }
     }
@@ -196,7 +197,7 @@ struct PlacesListView: View {
     private var syncingView: some View {
         HStack {
             Spacer()
-            Text("main.syncing")
+            Text(viewModel.isAddingGuestData ? LocalizedStringKey("guest_data.adding") : "main.syncing")
                 .textStyle(.caption2)
                 .padding(.horizontal, 6)
                 .padding(.vertical, 4)
@@ -210,8 +211,7 @@ struct PlacesListView: View {
                         .fill(.surface1)
                 }
                 .transition(.opacity)
-                //.opacity(1)
-                .opacity(viewModel.syncStatus.isSyncing ? 1 : 0)
+                .opacity(viewModel.showsSyncing ? 1 : 0)
             Spacer()
         }
     }
@@ -249,14 +249,6 @@ struct PlacesListView: View {
             }
             .padding()
         }
-        
-        /*
-        ContentUnavailableView {
-            Label("placeholder.no_places.title", systemImage: "mappin.slash")
-        } description: {
-            Text("placeholder.no_places.body")
-        }
-         */
     }
 
     private var searchPlaceholderView: some View {
@@ -291,6 +283,9 @@ struct PlacesListView: View {
             .contextMenu(menuItems: {
                 Button(action: { showOnMap(place.id) }) {
                     Text("common.show_on_map")
+                }
+                .onAppear {
+                    searchFocus = false
                 }
             }, preview: {
                 placeRowContentView(place)
@@ -337,7 +332,7 @@ struct MockPlacesListView: View {
     }
     
     init() {
-        #if false
+        #if true
         let mock = MockContainer()
         self.mock = mock
         self.places = mock.getAllPlaceUIModel()

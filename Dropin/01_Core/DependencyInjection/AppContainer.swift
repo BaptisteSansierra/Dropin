@@ -35,6 +35,17 @@ final class AppContainer {
     private let settingsCoordinator: SettingsCoordinator
     /// Import flow, in its own window: from opened files and Settings
     private(set) lazy var importPresenter = ImportPresenter(appContainer: self)
+    /// Guest data upgrade: stashed when a guest signs in, imported or dropped once signed in
+    private(set) lazy var guestDataService = GuestDataService(
+        directory: guestDataDirectory,
+        exportService: ExportService(fetchPlaces: FetchPlaces(repository: placeRepository),
+                                     fetchCategories: FetchCategories(repository: categoryRepository),
+                                     fetchTags: FetchTags(repository: tagRepository)),
+        fetchPlaces: FetchPlaces(repository: placeRepository),
+        makeImporter: { [unowned self] in makeDropinImporter() },
+        sync: syncService,
+        onImported: { [unowned self] in importPresenter.didImport() })
+    private let guestDataDirectory: URL
     // Services
     private let locationManager: LocationManager
     private let addressLookupService: AddressLookupService
@@ -114,6 +125,7 @@ final class AppContainer {
                                       remoteSpaceRepo: remoteSpaceRepo,
                                       reachability: reachabilityService)
         self.syncService = syncService
+        guestDataDirectory = GuestDataService.defaultDirectory
         // Wrap local repos so mutations notify SyncService
         let syncingPlaceRepo = SyncingPlaceRepository(wrapped: localPlaceRepo, sync: syncService)
         let addressBackfillService = AddressBackfillService(repository: syncingPlaceRepo, reachability: reachabilityService)
@@ -167,6 +179,8 @@ final class AppContainer {
         let syncService = StubSyncService()
         self.authStatus = AuthStatus(authService: authService)
         self.syncService = syncService
+        // Never the app's own pending file
+        guestDataDirectory = FileManager.default.temporaryDirectory.appending(path: "GuestData-\(UUID().uuidString)", directoryHint: .isDirectory)
         self.shareService = StubShareService()
         self.applePOIService = StubApplePOIService()
         // Repos — no syncing wrapper needed (stub would no-op anyway)
@@ -189,16 +203,25 @@ final class AppContainer {
 
     func syncAll() async {
         await syncService.syncAll()
+        await resolveGuestDataIfPulled()
     }
 
     /// Signed in (sign-in, sign-up or restored session): re-enables sync stopped by a previous sign-out, then syncs.
     func startSync() async {
-        // Signed in from guest mode: the guest data stays local, never pushed
-        // TODO: guest data upgrade (export, pull, import), before syncing
         authStatus.isGuest = false
         syncService.start()
         await syncService.syncAll()
+        await resolveGuestDataIfPulled()
     }
+
+    /// Guest data stashed at sign-in: decided once the account's places are local (a pull succeeded)
+    private func resolveGuestDataIfPulled() async {
+        guard guestDataService.isPending, syncService.syncStatus.lastSyncedAt != nil else { return }
+        await guestDataService.resolve()
+    }
+
+    /// Signed in with guest data waiting to be added or dropped
+    var hasPendingGuestData: Bool { guestDataService.isPending }
 
     /// Current user's display name, e.g. for the share-sheet message's sender attribution.
     var currentDisplayName: String? { profileService.profile?.displayName }
@@ -217,6 +240,7 @@ final class AppContainer {
         }
     }
 
+    /// At launch `authStatus.state` is loading, current session existence is checked and restored or not...
     func restoreSession() async {
         Log.debug("> restoreSession")
         authStatus.isRestoring = true
@@ -225,6 +249,13 @@ final class AppContainer {
             // Nothing may be pushed or pulled without a session
             await syncService.stop()
         }
+        authStatus.isRestoring = false
+    }
+
+    /// At launch `authStatus.state` is loading until restoreSession is called in regular flow.
+    /// `ignoreSession` can be called by specific flow (QA, ...) to avoid restoring session
+    func ignoreSession() {
+        Log.debug("> ignoreSession")
         authStatus.isRestoring = false
     }
 
@@ -238,14 +269,38 @@ final class AppContainer {
         return false
     }
 
-    /// "Continue without an account": local data only, sync stopped
+    /// "Continue without an account": local data only, sync stopped.
+    /// Guest data stashed by a sign-in that didn't happen is restored
     func enterGuestMode() async {
         await syncService.stop()
+        await guestDataService.restoreLocally()
         authStatus.isGuest = true
     }
 
-    /// Guest wants to sign in: back to the auth flow, local data is kept
-    func leaveGuestMode() {
+    /// Guest wants to sign in: the local data is stashed in a file and wiped, it never mixes with an account's.
+    /// Back to the auth flow. Stays in guest mode if the stash fails
+    func leaveGuestMode() async {
+        importPresenter.cancel()
+        do {
+            try await guestDataService.stash()
+        } catch {
+            assertNoBug(error)
+            Log.error("Guest data stash failed, still guest: \(error)")
+            return
+        }
+        // Drops the dirty queue filled in guest mode
+        await syncService.stop()
+        do {
+            try await clearDatabase()
+        } catch {
+            // Rows left behind are skipped as duplicates when the stash is imported
+            assertNoBug(error)
+            Log.error("Guest data wipe failed: \(error)")
+        }
+        profileCoordinator.popToRoot()
+        placeCoordinator.popToRoot()
+        tagCoordinator.path.removeAll()
+        groupCoordinator.path.removeAll()
         authCoordinator.popToRoot()
         appContext.currentSideMenuContext = .main
         authStatus.isGuest = false
@@ -432,7 +487,7 @@ final class AppContainer {
         let vm = SideMenuViewModel(profileService: profileService,
                                    isGuest: { [weak self] in self?.isGuest ?? false },
                                    showingProfile: showingProfile,
-                                   onSignIn: { [weak self] in self?.leaveGuestMode() },
+                                   onSignIn: { [weak self] in Task { await self?.leaveGuestMode() } },
                                    fetchPlaces: FetchPlaces(repository: placeRepository))
         return SideMenuView(viewModel: vm,
                             showingSideMenu: showingSideMenu,
@@ -750,7 +805,7 @@ final class AppContainer {
                                                                 tagRepository: tagRepository),
                                    sync: syncService,
                                    isGuest: { [weak self] in self?.isGuest ?? false },
-                                   onSignIn: { [weak self] in self?.leaveGuestMode() })
+                                   onSignIn: { [weak self] in Task { await self?.leaveGuestMode() } })
         return SettingsView(viewModel: vm, showingSideMenu: showingSideMenu)
     }
 
@@ -802,6 +857,18 @@ final class AppContainer {
         }
     }
     
+    /// .dropin importer on the app's repositories (guest data)
+    private func makeDropinImporter() -> ImportDropinService {
+        ImportDropinService(saveContext: SaveContext(repository: generalRepository),
+                            rollbackContext: RollbackContext(repository: generalRepository),
+                            fetchPlaces: FetchPlaces(repository: placeRepository),
+                            fetchCategories: FetchCategories(repository: categoryRepository),
+                            fetchTags: FetchTags(repository: tagRepository),
+                            upsertPlace: UpsertPlace(repository: placeRepository),
+                            upsertCategory: UpsertCategory(repository: categoryRepository),
+                            upsertTag: UpsertTag(repository: tagRepository))
+    }
+
     private func clearDatabase() async throws {
         // Places first: cascade-deletes their images, nullifies tag/category refs
         try await placeRepository.clearTable()
@@ -812,7 +879,6 @@ final class AppContainer {
         // Independant from others
         try await profileRepository.clearTable()
     }
-
 }
 
 #if DEBUG

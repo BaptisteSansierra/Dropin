@@ -94,4 +94,8 @@ extension View {
             action(self)
         }
     }
+    
+    func guestDataPrompts(_ service: GuestDataService) -> some View {
+        modifier(GuestDataPrompts(service: service))
+    }
 }

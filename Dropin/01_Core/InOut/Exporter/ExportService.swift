@@ -27,7 +27,10 @@ struct ExportService {
         return encoder
     }()
 
-    func execute() async throws -> URL {
+    /// - Parameters:
+    ///   - exportEmptyItems: also exports the categories / tags used by no place
+    ///   - exportMetadata: exports createdAt, importedAt, importSrc of every item
+    func execute(exportEmptyItems: Bool = false, exportMetadata: Bool = false) async throws -> URL {
         async let placesTask = fetchPlaces()
             .filter { $0.isActive }
         async let groupsTask = fetchCategories()
@@ -35,12 +38,19 @@ struct ExportService {
         async let tagsTask = fetchTags()
             .filter { $0.isActive }
 
-        let (places, categories, tags) = try await (placesTask, groupsTask, tagsTask)
+        var (places, categories, tags) = try await (placesTask, groupsTask, tagsTask)
+        if !exportEmptyItems {
+            let usedCategoryIds = Set(places.compactMap { $0.category?.id })
+            let usedTagIds = Set(places.flatMap { $0.tags.map(\.id) })
+            categories = categories.filter { usedCategoryIds.contains($0.id) }
+            tags = tags.filter { usedTagIds.contains($0.id) }
+        }
 
         let dropinExport = DropinInOut(exportedAt: Date(),
                                        places: places,
                                        categories: categories,
-                                       tags: tags)
+                                       tags: tags,
+                                       metadata: exportMetadata)
         let data = try encode(dropinExport)
         let url = exportURL(for: dropinExport)
         try data.write(to: url)

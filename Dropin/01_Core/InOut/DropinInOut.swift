@@ -28,15 +28,17 @@ struct DropinInOut: Codable, Sendable {
     #if DEBUG
     #endif
     
+    /// `metadata`: exports createdAt, importedAt, importSrc of every item
     init(exportedAt: Date,
          places: [Place],
          categories: [Category],
-         tags: [Tag]) {
+         tags: [Tag],
+         metadata: Bool = false) {
         self.version = Self.CURRENT_VERSION
         self.exportedAt = exportedAt
-        self.places = places.map { DropinPlaceDTO($0) }
-        self.categories = categories.map { DropinCategoryDTO($0) }
-        self.tags = tags.map { DropinTagDTO($0) }
+        self.places = places.map { DropinPlaceDTO($0, metadata: metadata) }
+        self.categories = categories.map { DropinCategoryDTO($0, metadata: metadata) }
+        self.tags = tags.map { DropinTagDTO($0, metadata: metadata) }
     }
     
     func encode(to encoder: any Encoder) throws {

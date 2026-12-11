@@ -15,24 +15,35 @@ struct DropinCategoryDTO: Codable, Sendable {
     var name: String
     var icon: Icon
     var color: String
+    // Optional metadata, only exported on demand (guest data)
+    var createdAt: Date?
+    var importedAt: Date?
+    var importSrc: ImportSource?
 
-    init(_ category: Category) {
+    /// `metadata`: exports createdAt, importedAt, importSrc
+    init(_ category: Category, metadata: Bool = false) {
         self.id = category.id
         self.name = category.name
         self.icon = category.icon
         self.color = category.color
+        if metadata {
+            self.createdAt = category.createdAt
+            self.importedAt = category.importedAt
+            self.importSrc = category.importSrc
+        }
     }
 
-    /// Creates a new domain category: fresh id, every date set to `importDate`
-    func toDomain(importDate: Date) -> Category {
+    /// Creates a new domain category: fresh id, `createdAt` from the file else `importDate`, `updatedAt` = `importDate`.
+    /// `stampImported`: importedAt / importSrc = `importDate` / .dropin, else taken from the file
+    func toDomain(importDate: Date, stampImported: Bool = true) -> Category {
         Category(id: UUID(),
                  name: name,
                  color: color,
                  icon: icon,
-                 createdAt: importDate,
+                 createdAt: createdAt ?? importDate,
                  updatedAt: importDate,
                  deletedAt: nil,
-                 importedAt: importDate,
-                 importSrc: .dropin)
+                 importedAt: stampImported ? importDate : importedAt,
+                 importSrc: stampImported ? .dropin : importSrc)
     }
 }

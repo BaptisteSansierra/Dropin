@@ -73,6 +73,28 @@ actor ImportDropinService: ImportServiceProtocol {
                   progress: @MainActor @Sendable (Int) -> Void,
                   canceled: @MainActor @Sendable () -> Void,
                   completion: @MainActor @Sendable (Int, Int, Int, Int) -> Void) async throws {
+        try await self.import(export,
+                              tagImport: tagImport,
+                              tagName: tagName,
+                              stampImportedPlaces: true,
+                              ignoreEmptyItems: true,
+                              progress: progress,
+                              canceled: canceled,
+                              completion: completion)
+    }
+
+    /// - Parameters:
+    ///   - stampImportedPlaces: every created item gets importedAt / importSrc = now / .dropin,
+    ///     else they're taken from the file (guest data: not a user import)
+    ///   - ignoreEmptyItems: ignores the categories / tags related to no place
+    func `import`(_ export: DropinInOut,
+                  tagImport: Bool,
+                  tagName: String,
+                  stampImportedPlaces: Bool,
+                  ignoreEmptyItems: Bool,
+                  progress: @MainActor @Sendable (Int) -> Void,
+                  canceled: @MainActor @Sendable () -> Void,
+                  completion: @MainActor @Sendable (Int, Int, Int, Int) -> Void) async throws {
         // Fetch existing
         existingHardPlaces = try await fetchPlaces()
             .filter { $0.isActive }
@@ -88,6 +110,8 @@ actor ImportDropinService: ImportServiceProtocol {
             try await createLocalItems(export,
                                        tagImport: tagImport,
                                        tagName: tagName,
+                                       stampImported: stampImportedPlaces,
+                                       ignoreEmptyItems: ignoreEmptyItems,
                                        progress: progress)
         } catch is CancellationError {
             await cancel(canceled);
@@ -137,11 +161,13 @@ actor ImportDropinService: ImportServiceProtocol {
     private func createLocalItems(_ export: DropinInOut,
                                   tagImport: Bool,
                                   tagName: String,
+                                  stampImported: Bool,
+                                  ignoreEmptyItems: Bool,
                                   progress: @MainActor @Sendable (Int) -> Void) async throws {
 
         // Every entity created by this import run shares the same instant.
-        // The .dropin wire format carries no ids/dates of its own:
-        // this importer assigns a fresh identity and stamps every date with importDate.
+        // The .dropin wire format carries no ids: this importer assigns a fresh identity,
+        // updatedAt is importDate, createdAt too unless the file has it.
         let importDate = Date()
 
         // File-local ids, only referenced by the places
@@ -156,9 +182,21 @@ actor ImportDropinService: ImportServiceProtocol {
                                    categoriesByFileId: categoriesByFileId,
                                    tagsByFileId: tagsByFileId,
                                    importTagName: importTagName,
-                                   importDate: importDate)
+                                   importDate: importDate,
+                                   stampImported: stampImported)
             upsertCount += 1
             await progress(upsertCount)
+        }
+
+        // Categories / tags related to no place (resolved by name, like the others)
+        guard !ignoreEmptyItems else { return }
+        for categoryDTO in export.categories {
+            try Task.checkCancellation()
+            _ = try await resolveCategory(categoryDTO.toDomain(importDate: importDate, stampImported: stampImported))
+        }
+        for tagDTO in export.tags {
+            try Task.checkCancellation()
+            _ = try await resolveTag(tagDTO.toDomain(importDate: importDate, stampImported: stampImported))
         }
     }
 
@@ -166,7 +204,8 @@ actor ImportDropinService: ImportServiceProtocol {
                               categoriesByFileId: [UUID: DropinCategoryDTO],
                               tagsByFileId: [UUID: DropinTagDTO],
                               importTagName: String?,
-                              importDate: Date) async throws {
+                              importDate: Date,
+                              stampImported: Bool) async throws {
         // Avoid creating duplicates
         guard firstPlaceDuplicate(name: placeDTO.name, coordinates: placeDTO.coordinates) == nil else {
             duplicatePlacesCount += 1
@@ -178,11 +217,11 @@ actor ImportDropinService: ImportServiceProtocol {
         // Category and tags are resolved for created places only: an unused one is never created
         var category: Category?
         if let categoryDTO = placeDTO.categoryId.flatMap({ categoriesByFileId[$0] }) {
-            category = try await resolveCategory(categoryDTO.toDomain(importDate: importDate))
+            category = try await resolveCategory(categoryDTO.toDomain(importDate: importDate, stampImported: stampImported))
         }
         var tags: [Tag] = []
         for tagDTO in placeDTO.tagIds.compactMap({ tagsByFileId[$0] }) {
-            let tag = try await resolveTag(tagDTO.toDomain(importDate: importDate))
+            let tag = try await resolveTag(tagDTO.toDomain(importDate: importDate, stampImported: stampImported))
             if !tags.contains(tag) { tags.append(tag) }
         }
         if let importTagName {
@@ -191,7 +230,7 @@ actor ImportDropinService: ImportServiceProtocol {
             if !tags.contains(tag) { tags.append(tag) }
         }
 
-        let place = placeDTO.toDomain(tags: tags, category: category, importDate: importDate)
+        let place = placeDTO.toDomain(tags: tags, category: category, importDate: importDate, stampImported: stampImported)
         // Created place is added to existing places array so we ensure there's no duplicates in the file
         existingHardPlaces.append(place)
 

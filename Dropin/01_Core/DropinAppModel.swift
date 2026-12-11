@@ -29,6 +29,12 @@ import TipKit
     /// Auth email link that couldn't be used
     var authLinkAlert: AuthLinkAlert?
 
+    /// Auth email link that couldn't be used
+    enum QATestCaseContext { case none, guest }
+    let qaTestCaseContext: QATestCaseContext = .guest
+    var qaTestCase: (any QATestCase)? = nil
+
+    
     private var isSignedIn: Bool {
         if case .signedIn(signingOut: false) = appContainer.authState { return true }
         return false
@@ -78,41 +84,30 @@ import TipKit
             modelContainer.mainContext.autosaveEnabled = false
             // Healthy launch: let's clean up backups left behind by a past occurrence of corrupted-store
             Self.cleanUpOldCorruptedBackups(near: configuration.url)
-            #if DEBUG
-            // If empty database, populate with mock data
-            if false {
-                do {
-                    let places = try modelContainer.mainContext.fetch(FetchDescriptor<PlaceRecord>())
-                    if places.count == 0 {
-                        Log.info("Empty database, mock populating")
-                        try AppContainer.insertMockData(modelContext: modelContainer.mainContext)
-                    } else {
-                        Log.info("\(places.count) places found in database, no mock populate needed")
-                    }
-                } catch {
-                    Log.error("Couldn't populate database: \(error)")
-                }
-            }
-            // Create data from cata OpenData
-            if false {
-                Task {
-                    do {
-                        Log.info("Load Cat open data")
-                        let catOpenData = try CatOpenData(modelContext: modelContainer.mainContext)
-                        try await catOpenData.load()
-                    } catch {
-                        fatalError("Error while getting dummy openData: \(error)")
-                    }
-                }
-            }
-            #endif
-
+            
             // Create app container
             appContainer = AppContainer(modelContext: modelContainer.mainContext,
                                         appContext: appContext,
                                         reachabilityService: ReachabilityService())
             self.modelContainer = modelContainer
 
+            #if DEBUG
+            // If empty database, populate with mock data
+            populateDatabase()
+            #endif
+            
+            #if DEBUG
+            // Create a QA test case
+            // WARNING: some QA test cases can be destructive for local data
+            switch qaTestCaseContext {
+                case .guest:
+                    qaTestCase = QAGuestTestCase(appContainer: appContainer,
+                                                 modelContext: modelContainer.mainContext)
+                case .none:
+                    qaTestCase = nil
+            }
+            #endif
+            
         } catch {
             #if !DEBUG
             // Last resort: the store couldn't be opened against the current schema (an
@@ -168,7 +163,22 @@ import TipKit
         #endif
 
         appContainer.startLocationManager()
-        await appContainer.restoreSession()
+        
+        let launchRegularFlow = {
+            // Regular flow: restore the session will define the current state: signedIn / guest / signedOut
+            await self.appContainer.restoreSession()
+        }
+
+        #if DEBUG
+        if let qaTestCase = qaTestCase {
+            Log.debug("---- Launch QA Test case ----")
+            await qaTestCase.launch()
+        } else {
+            await launchRegularFlow()
+        }
+        #else
+        await launchRegularFlow()
+        #endif
 
 #if false
         // *** Dropin Icons generator ***
@@ -303,6 +313,37 @@ import TipKit
         handleAuthLink(link)
     }
 
+    #if DEBUG
+    /// Populate database with mock data : Development only
+    private func populateDatabase() {
+        if false {
+            do {
+                let places = try modelContainer.mainContext.fetch(FetchDescriptor<PlaceRecord>())
+                if places.count == 0 {
+                    Log.info("Empty database, mock populating")
+                    try AppContainer.insertMockData(modelContext: modelContainer.mainContext)
+                } else {
+                    Log.info("\(places.count) places found in database, no mock populate needed")
+                }
+            } catch {
+                Log.error("Couldn't populate database: \(error)")
+            }
+        }
+        // Create data from cata OpenData
+        if false {
+            Task {
+                do {
+                    Log.info("Load Cat open data")
+                    let catOpenData = try CatOpenData(modelContext: modelContainer.mainContext)
+                    try await catOpenData.load()
+                } catch {
+                    fatalError("Error while getting dummy openData: \(error)")
+                }
+            }
+        }
+    }
+    #endif
+
     // MARK: - Auth links
     private func handleAuthLink(_ link: AuthLink) {
         switch appContainer.authState {
@@ -313,8 +354,10 @@ import TipKit
                 Task { await useAuthLink(link) }
             case .guest:
                 // The link signs in (or opens a password recovery) through the auth flow
-                appContainer.leaveGuestMode()
-                Task { await useAuthLink(link) }
+                Task {
+                    await appContainer.leaveGuestMode()
+                    await useAuthLink(link)
+                }
             case .signedIn:
                 switch link.kind {
                     case .emailConfirmation:

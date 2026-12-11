@@ -24,7 +24,12 @@ extension CLLocationCoordinate2D {
         return CLLocationCoordinate2D(latitude: latitude + x,
                                       longitude: longitude + y)
     }
-    
+
+    func randomAround(range: ClosedRange<Double> = -0.01...0.01) -> CLLocationCoordinate2D {
+        offset(x: Double.random(in: range),
+               y: Double.random(in: range))
+    }
+
     func distance(to other: CLLocationCoordinate2D) -> Double {
         let l1 = CLLocation(latitude: self.latitude, longitude: self.longitude)
         let l2 = CLLocation(latitude: other.latitude, longitude: other.longitude)
