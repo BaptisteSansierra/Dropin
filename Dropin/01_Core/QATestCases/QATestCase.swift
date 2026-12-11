@@ -5,6 +5,8 @@
 //  Created by baptiste sansierra on 11/12/26.
 //
 
+#if DEBUG
+
 import Foundation
 import SwiftData
 
@@ -18,3 +20,5 @@ protocol QATestCase {
 
     func launch() async
 }
+
+#endif 

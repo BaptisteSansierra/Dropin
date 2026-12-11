@@ -8108,6 +8108,28 @@
         }
       }
     },
+    "hint_view.got_it" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Got it"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Entendido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compris"
+          }
+        }
+      }
+    },
     "import_prepare.confirm_source.title" : {
       "comment" : "Import prepare: title asking which app the opened file comes from",
       "localizations" : {
@@ -9443,19 +9465,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Points of Interest"
+            "value" : "Apple Maps places"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Puntos de interés"
+            "value" : "Lugares de Mapas de Apple"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Points d'intérêt"
+            "value" : "Lieux d'Apple Plans"
           }
         }
       }
@@ -9465,19 +9487,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shown on the map to help you find your way. Your places always stay visible."
+            "value" : "Shops, stations and parks from Apple Maps, shown in the background. **This doesn’t filter your saved places.**"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Se muestran en el mapa para ayudarte a orientarte. Tus lugares siempre siguen visibles."
+            "value" : "Tiendas, estaciones y parques de Mapas de Apple, mostrados en segundo plano. **Esto no filtra tus lugares guardados.**"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Affichés sur la carte pour vous aider à vous repérer. Vos lieux restent toujours visibles."
+            "value" : "Commerces, gares et parcs d'Apple Plans, affichés en arrière-plan. **Cela ne filtre pas vos lieux enregistrés.**"
           }
         }
       }
@@ -9511,19 +9533,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Map options"
+            "value" : "Map display"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Opciones del mapa"
+            "value" : "Visualización del mapa"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Options de la carte"
+            "value" : "Affichage de la carte"
           }
         }
       }

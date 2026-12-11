@@ -120,20 +120,7 @@ struct AddPlaceMenuView: View {
     }
 
     private var tipView: some View {
-        HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "lightbulb.max")
-                .textStyle(.subheadline, color: .tipAccent)
-                .accessibilityHidden(true)
-            Text("add_place_menu.tip")
-                .textStyle(.footnote, color: .textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(12)
-        .background {
-            RoundedRectangle(cornerRadius: 12)
-                .fill(.backgroundPrimary)
-        }
+        HintView(text: "add_place_menu.tip")
     }
 }
 

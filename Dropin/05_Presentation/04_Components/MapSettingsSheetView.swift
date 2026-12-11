@@ -12,6 +12,8 @@ struct MapSettingsSheetView: View {
     // MARK: - States & Bindings
     @Environment(AppSettings.self) private var appSettings
     @Environment(\.dismiss) private var dismiss
+    @AppStorage(DropinApp.userDefaultsKeys.mapSettingsPoiTip) private var showFooterAsTip = true
+    @State private var contentHeight: CGFloat = 400
 
     // MARK: - Body
     var body: some View {
@@ -25,8 +27,17 @@ struct MapSettingsSheetView: View {
                 mapPOIView
                     .padding(.top, 20)
             }
+            .onGeometryChange(for: CGFloat.self, of: { geometryProxy in
+                geometryProxy.size.height
+            }, action: { newValue in
+                contentHeight = newValue
+            })
             .padding(.horizontal)
         }
+        .fixedSize(horizontal: false, vertical: true) // natural height
+        .presentationDetents([.height(contentHeight)])
+        .presentationDragIndicator(.visible)
+        .presentationBackground(.surface1)
     }
     
     // MARK: - Subviews
@@ -67,11 +78,32 @@ struct MapSettingsSheetView: View {
     
     private var mapPOIView: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("map.settings.poi")
-                .textStyle(.footnoteSemibold, color: .textTertiary)
-                .textCase(.uppercase)
-                .padding(.bottom, 10)
+            HStack(alignment: .center) {
+                Text("map.settings.poi")
+                    .textStyle(.footnoteSemibold, color: .textTertiary)
+                    .textCase(.uppercase)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "info.circle")
+                    .textStyle(.body, color: .textTertiary)
+                    .onTapGesture {
+                        showFooterAsTip = true
+                    }
+                    .opacity(showFooterAsTip ? 0 : 1)
+            }
+            .padding(.bottom, 10)
 
+            HintView(text: "map.settings.poi.footnote") {
+                showFooterAsTip = false
+            }
+            .opacity(showFooterAsTip ? 1 : 0)
+            .if(!showFooterAsTip, action: { v in
+                v.frame(height: 0)
+            })
+            .animation(.default, value: showFooterAsTip)
+            .if(showFooterAsTip, action: { v in
+                v.padding(.bottom)
+            })
+            
             FlowLayout(alignment: .leading, spacingV: 10, spacingH: 0) {
                 ForEach(POIBundle.allCases) { b in
 
@@ -106,11 +138,11 @@ struct MapSettingsSheetView: View {
                     }
                 }
             }
-            
-            Text("map.settings.poi.footnote")
-                .textStyle(.subheadline, color: .textTertiary)
-                .padding(.top)
-
+//            if !showFooterAsTip {
+//                Text("map.settings.poi.footnote")
+//                    .textStyle(.subheadline, color: .textTertiary)
+//                    .padding(.top)
+//            }
         }
         .padding(.horizontal, 4)
     }}
@@ -131,9 +163,12 @@ struct MOCKMapSettingsSheetView: View {
         }
         .sheet(isPresented: $present) {
             MapSettingsSheetView()
-                .presentationDetents([.height(500)])
-                .presentationDragIndicator(.visible)
-                .presentationBackground(.surface1)
+                //.presentationDetents([.height(500)])
+                //.presentationDragIndicator(.visible)
+                //.presentationBackground(.surface1)
+        }
+        .task {
+            present = true
         }
     }
 }

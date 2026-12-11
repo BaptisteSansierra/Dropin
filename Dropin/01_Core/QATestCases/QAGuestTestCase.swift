@@ -5,6 +5,8 @@
 //  Created by baptiste sansierra on 11/12/26.
 //
 
+#if DEBUG
+
 import Foundation
 import SwiftData
 import CoreLocation
@@ -76,3 +78,5 @@ struct QAGuestTestCase: QATestCase {
         try modelContext.save()
     }
 }
+
+#endif

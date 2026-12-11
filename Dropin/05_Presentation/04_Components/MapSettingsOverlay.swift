@@ -21,9 +21,9 @@ struct MapSettingsOverlay: View {
         }
         .sheet(isPresented: $settingsShown) {
             MapSettingsSheetView()
-                .presentationDetents([.height(500)])
-                .presentationDragIndicator(.visible)
-                .presentationBackground(.surface1)
+                //.presentationDetents([.height(500)])
+                //.presentationDragIndicator(.visible)
+                //.presentationBackground(.surface1)
         }
     }
 
