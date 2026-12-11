@@ -138,11 +138,6 @@ struct MapSettingsSheetView: View {
                     }
                 }
             }
-//            if !showFooterAsTip {
-//                Text("map.settings.poi.footnote")
-//                    .textStyle(.subheadline, color: .textTertiary)
-//                    .padding(.top)
-//            }
         }
         .padding(.horizontal, 4)
     }}
@@ -163,9 +158,6 @@ struct MOCKMapSettingsSheetView: View {
         }
         .sheet(isPresented: $present) {
             MapSettingsSheetView()
-                //.presentationDetents([.height(500)])
-                //.presentationDragIndicator(.visible)
-                //.presentationBackground(.surface1)
         }
         .task {
             present = true
