@@ -29,10 +29,12 @@ import TipKit
     /// Auth email link that couldn't be used
     var authLinkAlert: AuthLinkAlert?
 
+    #if DEBUG
     /// Some QA helpers, launch the app within a specific context
     enum QATestCaseContext { case none, guest }
-    let qaTestCaseContext: QATestCaseContext = .guest
+    let qaTestCaseContext: QATestCaseContext = .none
     var qaTestCase: (any QATestCase)? = nil
+    #endif
 
     private var isSignedIn: Bool {
         if case .signedIn(signingOut: false) = appContainer.authState { return true }
