@@ -35,10 +35,12 @@ public final class TagRepositoryImpl: TagRepository {
         return try await fetch().contains { $0.isActive && $0.id != id && $0.name.nameKey == key }
     }
 
-    func create(_ tag: Tag) async throws {
+    func create(_ tag: Tag, shouldSave: Bool) async throws {
         let sdTag = TagMapper.toData(tag, spaceId: spaceContext.currentSpaceId)
         modelContext.insert(sdTag)
-        try modelContext.save()
+        if shouldSave {
+            try modelContext.save()
+        }
     }
     
     /* hard delete not used
@@ -57,18 +59,12 @@ public final class TagRepositoryImpl: TagRepository {
         model.updatedAt = tag.updatedAt
         try modelContext.save()
     }
-
+    
     func fetch() async throws -> [Tag] {
-        // Fetching do not ignore soft deleted objects (deletedAt) as swift UI may still rely on one of them
-        let spaceId = spaceContext.currentSpaceId
-        let predicate = #Predicate<TagRecord> { $0.spaceId == spaceId }
-        let desc = FetchDescriptor<TagRecord>(predicate: predicate,
-                                          sortBy: [SortDescriptor(\TagRecord.name),
-                                                   SortDescriptor(\TagRecord.createdAt)])
-        let sdTags = try modelContext.fetch(desc)
-        return sdTags.map { TagMapper.toDomain($0) }
+        return try await fetchRecords().map { TagMapper.toDomain($0) }
     }
 
+    #if false
     func fetchWithPlaceCount() async throws -> [(Tag, Int)] {
         let spaceId = spaceContext.currentSpaceId
         let predicate = #Predicate<TagRecord> { $0.spaceId == spaceId }
@@ -81,7 +77,27 @@ public final class TagRepositoryImpl: TagRepository {
                                  .filter { $0.deletedAt == nil }
                                  .count) }
     }
+    #endif
 
+    func fetchWithPlaceCount() async throws -> [(Tag, Int)] {
+        let spaceId = spaceContext.currentSpaceId
+        let predicate = #Predicate<TagRecord> { $0.spaceId == spaceId }
+        let desc = FetchDescriptor<TagRecord>(predicate: predicate,
+                                          sortBy: [SortDescriptor(\TagRecord.name),
+                                                   SortDescriptor(\TagRecord.createdAt)])
+        let sdTags = try modelContext.fetch(desc)
+        // One pass over the active places (tag links prefetched) instead of one count query per tag
+        var counts: [UUID: Int] = [:]
+        var placeDesc = FetchDescriptor<PlaceRecord>(predicate: #Predicate { $0.deletedAt == nil && $0.spaceId == spaceId })
+        placeDesc.relationshipKeyPathsForPrefetching = [\.tags]
+        for place in try modelContext.fetch(placeDesc) {
+            for tag in place.tags {
+                counts[tag.identifier, default: 0] += 1
+            }
+        }
+        return sdTags.map { (TagMapper.toDomain($0), counts[$0.identifier] ?? 0) }
+    }
+    
     func fetch(_ id: UUID) async throws -> Tag {
         let sdTag = try await retrieveTag(tagId: id)
         return TagMapper.toDomain(sdTag)
@@ -117,12 +133,70 @@ public final class TagRepositoryImpl: TagRepository {
         }
     }
     
+    func upsert(_ tags: [Tag], shouldSave: Bool) async throws {
+        // By id across all spaces, same as the single upsert (SyncService.pull)
+        // Duplicated identifiers keep the first record instead of crashing
+        var existing = Dictionary(try await fetchAllRecords().map({ ($0.identifier, $0) }),
+                                  uniquingKeysWith: { first, _ in first })
+        for tag in tags {
+            if let record = existing[tag.id] {
+                // Already deleted on both sides: nothing to change
+                if record.deletedAt != nil && tag.deletedAt != nil { continue }
+                // Update
+                record.name      = tag.name
+                record.color     = tag.color
+                record.updatedAt = tag.updatedAt
+                record.deletedAt = tag.deletedAt
+            } else if tag.deletedAt == nil {
+                // Insert, in its own space when known (pulled), the current one otherwise
+                let sdTag = TagMapper.toData(tag, spaceId: tag.spaceId ?? spaceContext.currentSpaceId)
+                modelContext.insert(sdTag)
+                // The same id twice in `tags`: the second one updates this record
+                existing[tag.id] = sdTag
+            } else {
+                // Tombstone for a tag we never had locally: nothing to do.
+                continue
+            }
+        }
+        if shouldSave {
+            try modelContext.save()
+        }
+    }
+
     func clearTable() async throws {
         try modelContext.delete(model: TagRecord.self)
         try modelContext.save()
     }
     
+    func softDeleteAll(at deletedAt: Date) async throws -> [UUID] {
+        // Every space. Already deleted ones are left as is: not stamped nor pushed again
+        let tags = try await fetchAllRecords().filter { $0.deletedAt == nil }
+        var ids: [UUID] = []
+        for tag in tags {
+            tag.deletedAt = deletedAt
+            tag.updatedAt = deletedAt
+            ids.append(tag.identifier)
+        }
+        try modelContext.save()
+        return ids
+    }
+
     // MARK: private methods
+    private func fetchAllRecords() async throws -> [TagRecord] {
+        // Every space, soft deleted ones included
+        try modelContext.fetch(FetchDescriptor<TagRecord>())
+    }
+
+    func fetchRecords() async throws -> [TagRecord] {
+        // Fetching do not ignore soft deleted objects (deletedAt) as swift UI may still rely on one of them
+        let spaceId = spaceContext.currentSpaceId
+        let predicate = #Predicate<TagRecord> { $0.spaceId == spaceId }
+        let desc = FetchDescriptor<TagRecord>(predicate: predicate,
+                                          sortBy: [SortDescriptor(\TagRecord.name),
+                                                   SortDescriptor(\TagRecord.createdAt)])
+        return try modelContext.fetch(desc)
+    }
+
     private func retrieveTag(domainTag: Tag) async throws -> TagRecord {
         let tagId = domainTag.id
         return try await retrieveTag(tagId: tagId)

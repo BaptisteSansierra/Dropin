@@ -15,7 +15,7 @@ struct CreateTag {
         self.repository = repository
     }
     
-    func callAsFunction(_ tag: Tag) async throws {
+    func callAsFunction(_ tag: Tag, shouldSave: Bool = true) async throws {
         let tag = tag.trimmingName()
         guard !tag.name.isEmpty else {
             throw DomainError.Tag.missingName
@@ -29,6 +29,6 @@ struct CreateTag {
         if !tag.color.isValidHexaColor {
             throw DomainError.Tag.invalidColor
         }
-        try await repository.create(tag)
+        try await repository.create(tag, shouldSave: shouldSave)
     }
 }

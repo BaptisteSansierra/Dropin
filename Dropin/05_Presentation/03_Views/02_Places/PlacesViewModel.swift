@@ -15,20 +15,38 @@ import MapKit
     
     // MARK: - Observed properties
     var coordinator: PlaceCoordinator
-    var places: [PlaceUIModel] = [PlaceUIModel]()
+    private(set) var places: [PlaceUIModel] = [] {
+        didSet { refreshFilteredPlaces() }
+    }
     /*private(set)*/ var mapReloadGen: Int = 0    // bumps after each significant reload
 
     /// A draft place is created before being stored or discarded
     var draftPlace: PlaceUIModel? = nil
     /// A draft place created from an Apple POI may have an Apple category, used to suggest a category
-    var draftPlacePoiCategory: MKPointOfInterestCategory? = nil
+    private(set) var draftPlacePoiCategory: MKPointOfInterestCategory? = nil
     /// A draft place created from an Apple POI may have a color, used to suggest a category
-    var draftPlacePoiColor: Color? = nil
+    private(set) var draftPlacePoiColor: Color? = nil
 
-    var syncStatus: SyncStatus
-    var reachabilityService: any ReachabilityServiceProtocol
-    var importsEventProvider: any ImportsEventProvider
+    private(set) var syncStatus: SyncStatus
+    private(set) var reachabilityService: any ReachabilityServiceProtocol
+    private(set) var importsEventProvider: any ImportsEventProvider
 
+    /// Filter active places (aka not deleted)
+    private(set) var activePlaces: [PlaceUIModel] = []
+
+    /// Places filtered with `currentFilter`
+    private(set) var filteredPlaces: [PlaceUIModel] = []
+
+    /// Places filtered with `currentFilter` ans sorted with `sortPolicy`
+    private(set) var sortedPlaces: [PlaceUIModel] = []
+
+    /// Moves under this distance don't re-sort the list
+    private static let resortDistance: CLLocationDistance = 30
+    
+    /// User position for the latest sort
+    @ObservationIgnored private var sortedFrom: CLLocationCoordinate2D?
+
+    /*
     /// Filter active places (aka not deleted)
     var activePlaces: [PlaceUIModel] {
         return places.filter({ $0.isActive })
@@ -44,12 +62,17 @@ import MapKit
     var sortedPlaces: [PlaceUIModel] {
         sortPolicy.apply(filteredPlaces, userPosition: locationManager.lastKnownLocation)
     }
+     */
     
     /// Filter applied on map & list
-    var currentFilter: PlaceFilter?
+    var currentFilter: PlaceFilter? {
+        didSet { refreshFilteredPlaces() }
+    }
 
     /// Sorting policy applied on list
-    var sortPolicy: PlaceSortPolicy = .distance
+    var sortPolicy: PlaceSortPolicy = .distance {
+       didSet { refreshSortedPlaces() }
+    }
 
     /// show/hide the filter view
     var showingFilter: Bool = false
@@ -77,9 +100,21 @@ import MapKit
     /// show/hide the one-time get started card (new account with no place)
     var showingGetStarted = false
 
+    private(set) var locationManager: LocationManager
+    
+    /// First word of the display name, for the get started title
+    var firstName: String? {
+        appContainer.currentDisplayName?
+            .split(separator: " ")
+            .first
+            .map(String.init)
+    }
+
+    /// Guest mode: local data only, no sync
+    var isGuest: Bool { appContainer.isGuest }
+
     // MARK: un-tracked properties
     @ObservationIgnored private var appContainer: AppContainer
-    @ObservationIgnored var locationManager: LocationManager
     @ObservationIgnored private var fetchPlaces: FetchPlaces
     @ObservationIgnored private var placeSources: [Place] = [Place]()
 
@@ -105,22 +140,11 @@ import MapKit
         mapReloadGen &+= 1   // force the MKMap annotations update
     }
 
-    // MARK: get started
-    /// First word of the display name, for the get started title
-    var firstName: String? {
-        appContainer.currentDisplayName?
-            .split(separator: " ")
-            .first
-            .map(String.init)
-    }
-
-    /// Guest mode: local data only, no sync
-    var isGuest: Bool { appContainer.isGuest }
-
-    private var getStartedShownKey: String? {
-        let prefix = DropinApp.userDefaultsKeys.getStartedShownPrefix
-        if isGuest { return "\(prefix).guest" }
-        return appContainer.currentUserId.map { "\(prefix).\($0.uuidString)" }
+    /// The user's position changed: re-sort only for a distance sort, and once far enough from the last one
+    func userMoved(to position: CLLocationCoordinate2D?) {
+        guard sortPolicy == .distance, let position else { return }
+        if let sortedFrom, sortedFrom.distance(to: position) < Self.resortDistance { return }
+        refreshSortedPlaces()
     }
 
     /// Shows the get started card if the user has no place and never saw it.
@@ -327,5 +351,24 @@ import MapKit
         places = newPlacesUI
         updateMapAnnotations()
         placeSources = newPlaces
+    }
+    
+    // MARK: - private methods
+    private func refreshFilteredPlaces() {
+        activePlaces = places.filter { $0.isActive }
+        filteredPlaces = currentFilter.map { $0.apply(places) } ?? places
+        refreshSortedPlaces()
+    }
+
+    private func refreshSortedPlaces() {
+        let position = locationManager.lastKnownLocation
+        sortedPlaces = sortPolicy.apply(filteredPlaces, userPosition: position)
+        sortedFrom = position
+    }
+        
+    private var getStartedShownKey: String? {
+        let prefix = DropinApp.userDefaultsKeys.getStartedShownPrefix
+        if isGuest { return "\(prefix).guest" }
+        return appContainer.currentUserId.map { "\(prefix).\($0.uuidString)" }
     }
 }

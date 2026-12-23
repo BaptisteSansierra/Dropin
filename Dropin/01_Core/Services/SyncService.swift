@@ -14,6 +14,10 @@ protocol SyncServiceProtocol: AnyObject {
     func markCategoryDirty(_ id: UUID)
     func markTagDirty(_ id: UUID)
     func markSpaceDirty(_ id: UUID)
+    func markPlacesDirty(_ ids: [UUID])
+    func markCategoriesDirty(_ ids: [UUID])
+    func markTagsDirty(_ ids: [UUID])
+    func markSpacesDirty(_ ids: [UUID])
     func markImagesChanged()
     func markProfileDirty()
     func syncAll() async
@@ -47,7 +51,6 @@ protocol SyncServicePausableProtocol: AnyObject {
 
 @MainActor
 final class SyncService: SyncServiceProtocol, SyncServicePausableProtocol, ReachabilityListener {
-
     // MARK: - Observable state
     private(set) var syncStatus: SyncStatus
 
@@ -104,6 +107,7 @@ final class SyncService: SyncServiceProtocol, SyncServicePausableProtocol, Reach
     private let localProfileRepo: any ProfileRepository
     private let localSpaceRepo: any SpaceRepository
     private let saveContext: SaveContext
+    private let rollbackContext: RollbackContext
     private let remotePlaceRepo: any RemotePlaceRepository
     private let remoteCategoryRepo: any RemoteCategoryRepository
     private let remoteTagRepo: any RemoteTagRepository
@@ -111,9 +115,6 @@ final class SyncService: SyncServiceProtocol, SyncServicePausableProtocol, Reach
     private let remoteProfileRepo: any RemoteProfileRepository
     private let remoteSpaceRepo: any RemoteSpaceRepository
     private let reachability: any ReachabilityServiceProtocol
-    private let upsertPlaceInSpace: UpsertPlaceInSpace
-    private let upsertCategoryInSpace: UpsertCategoryInSpace
-    private let upsertTagInSpace: UpsertTagInSpace
     /// Set by AppContainer right after both are constructed — can't be a
     /// constructor param: AddressBackfillService writes through the
     /// syncing-decorated PlaceRepository, which itself needs this SyncService
@@ -143,6 +144,7 @@ final class SyncService: SyncServiceProtocol, SyncServicePausableProtocol, Reach
         self.localProfileRepo = localProfileRepo
         self.localSpaceRepo = localSpaceRepo
         self.saveContext = SaveContext(repository: localGeneralRepo)
+        self.rollbackContext = RollbackContext(repository: localGeneralRepo)
         self.remotePlaceRepo = remotePlaceRepo
         self.remoteCategoryRepo = remoteCategoryRepo
         self.remoteTagRepo = remoteTagRepo
@@ -150,9 +152,6 @@ final class SyncService: SyncServiceProtocol, SyncServicePausableProtocol, Reach
         self.remoteProfileRepo = remoteProfileRepo
         self.remoteSpaceRepo = remoteSpaceRepo
         self.reachability = reachability
-        self.upsertPlaceInSpace = UpsertPlaceInSpace(repository: localPlaceRepo)
-        self.upsertCategoryInSpace = UpsertCategoryInSpace(repository: localCategoryRepo)
-        self.upsertTagInSpace = UpsertTagInSpace(repository: localTagRepo)
         self.syncStatus = SyncStatus()
         self.userDefaults = userDefaults
         if let lastSync = userDefaults.object(forKey: DropinApp.userDefaultsKeys.lastSyncedAt) as? Date {
@@ -191,6 +190,12 @@ final class SyncService: SyncServiceProtocol, SyncServicePausableProtocol, Reach
         dirtyProfile = false
         pendingPush = false
     }
+            
+    func markPlacesDirty(_ ids: [UUID]) {
+        Log.debug("Mark \(ids.count) places dirty")
+        dirtyPlaceIds.formUnion(ids)
+        schedulePush()
+    }
 
     func markPlaceDirty(_ id: UUID) {
         Log.debug("Mark place dirty \(id)")
@@ -198,15 +203,33 @@ final class SyncService: SyncServiceProtocol, SyncServicePausableProtocol, Reach
         schedulePush()
     }
 
+    func markCategoriesDirty(_ ids: [UUID]) {
+        Log.debug("Mark \(ids.count) categories dirty")
+        dirtyCategoryIds.formUnion(ids)
+        schedulePush()
+    }
+    
     func markCategoryDirty(_ id: UUID) {
         Log.debug("Mark category dirty \(id)")
         dirtyCategoryIds.insert(id)
         schedulePush()
     }
 
+    func markTagsDirty(_ ids: [UUID]) {
+        Log.debug("Mark \(ids.count) tags dirty")
+        dirtyTagIds.formUnion(ids)
+        schedulePush()
+    }
+
     func markTagDirty(_ id: UUID) {
         Log.debug("Mark tag dirty \(id)")
         dirtyTagIds.insert(id)
+        schedulePush()
+    }
+
+    func markSpacesDirty(_ ids: [UUID]) {
+        Log.debug("Mark \(ids.count) spaces dirty")
+        dirtySpaceIds.formUnion(ids)
         schedulePush()
     }
 
@@ -481,10 +504,10 @@ final class SyncService: SyncServiceProtocol, SyncServicePausableProtocol, Reach
         do {
             Log.debug("PULL since \(since) ...")
             let profile = try await remoteProfileRepo.fetch(updatedAfter: since)
-            let spaces  = try await remoteSpaceRepo.fetch(updatedAfter: since, excludeDeleted: isFirstSync)
-            let places  = try await remotePlaceRepo.fetch(updatedAfter: since, excludeDeleted: isFirstSync)
-            let categories  = try await remoteCategoryRepo.fetch(updatedAfter: since, excludeDeleted: isFirstSync)
-            let tags    = try await remoteTagRepo.fetch(updatedAfter: since, excludeDeleted: isFirstSync)
+            let spaces = try await remoteSpaceRepo.fetch(updatedAfter: since, excludeDeleted: isFirstSync)
+            let places = try await remotePlaceRepo.fetch(updatedAfter: since, excludeDeleted: isFirstSync)
+            let categories = try await remoteCategoryRepo.fetch(updatedAfter: since, excludeDeleted: isFirstSync)
+            let tags = try await remoteTagRepo.fetch(updatedAfter: since, excludeDeleted: isFirstSync)
             Log.debug(" > PULLED \(spaces.count) spaces, \(places.count) places, \(categories.count) categories, \(tags.count) tags")
 
             // Pull order matters because of local linkage:
@@ -494,15 +517,18 @@ final class SyncService: SyncServiceProtocol, SyncServicePausableProtocol, Reach
             //     so tags and categories must be upserted locally before places.
             //   - PlaceImageRecord.place is a SwiftData relationship → places must exist locally before
             //     images are inserted.
-            //
-            // Each row is upserted independently: one bad/unresolvable row (e.g. a
-            // place referencing a tag id that failed to link) shouldn't block every
-            // other row in the batch — log it and move on to the next one.
-            // Never over a local change not pushed yet (e.g. the display name set at sign-in, before the
-            // sync starts): the push below sends it, the next pull brings it back
             if let profile, !dirtyProfile { try await localProfileRepo.upsert(profile) }
-            // The pull runs on the main actor: rows are saved once per table (not per row),
-            // and the loops yield regularly so a big pull doesn't hang the UI
+            
+            do {
+                try await localSpaceRepo.upsert(spaces, shouldSave: false)
+            } catch {
+                assertNoBug(error)
+                Log.error("SyncService: pull upsert failed for \(spaces.count) spaces: \(error)")
+                throw error
+            }
+            //await Task.yield()
+
+            #if false
             for (index, space) in spaces.enumerated() {
                 await yieldIfNeeded(index)
                 do {
@@ -512,7 +538,18 @@ final class SyncService: SyncServiceProtocol, SyncServicePausableProtocol, Reach
                     Log.error("SyncService: pull upsert failed for space \(space.id) (\(space.name)): \(error)")
                 }
             }
-            await savePulled("spaces")
+            #endif
+            try await savePulled("spaces")
+            
+            
+            do {
+                try await localTagRepo.upsert(tags, shouldSave: false)
+            } catch {
+                assertNoBug(error)
+                Log.error("SyncService: pull upsert failed for \(tags.count) tags: \(error)")
+                throw error
+            }
+            #if false
             for (index, tag) in tags.enumerated() {
                 await yieldIfNeeded(index)
                 do {
@@ -530,7 +567,18 @@ final class SyncService: SyncServiceProtocol, SyncServicePausableProtocol, Reach
                     Log.error("SyncService: pull upsert failed for tag \(tag.id) (\(tag.name)): \(error)")
                 }
             }
-            await savePulled("tags")
+            #endif
+            try await savePulled("tags")
+            
+            
+            do {
+                try await localCategoryRepo.upsert(categories, shouldSave: false)
+            } catch {
+                assertNoBug(error)
+                Log.error("SyncService: pull upsert failed for \(categories.count) categories: \(error)")
+                throw error
+            }
+            #if false
             for (index, category) in categories.enumerated() {
                 await yieldIfNeeded(index)
                 do {
@@ -544,7 +592,23 @@ final class SyncService: SyncServiceProtocol, SyncServicePausableProtocol, Reach
                     Log.error("SyncService: pull upsert failed for category \(category.id) (\(category.name)): \(error)")
                 }
             }
-            await savePulled("categories")
+            #endif
+            try await savePulled("categories")
+            
+            do {
+                try await localPlaceRepo.upsert(places, shouldSave: false)
+            } catch {
+                assertNoBug(error)
+                Log.error("SyncService: pull upsert failed for \(places.count) places: \(error)")
+                throw error
+            }
+            for place in places where place.isActive {
+                // A place synced down without an address (e.g. created offline on another device)
+                // gets backfilled here rather than waiting for it to be displayed.
+                addressBackfillService?.backfillIfNeeded(place)
+            }
+            
+            #if false
             for (index, place) in places.enumerated() {
                 await yieldIfNeeded(index)
                 do {
@@ -562,7 +626,8 @@ final class SyncService: SyncServiceProtocol, SyncServicePausableProtocol, Reach
                     Log.error("SyncService: pull upsert failed for place \(place.id) (\(place.name)): \(error)")
                 }
             }
-            await savePulled("places")
+            #endif
+            try await savePulled("places")
 
             // lazy PlaceImageLoader: this doesn't download bytes anymore, only inserts metadata stubs.
             await pullImages(since: since)
@@ -571,24 +636,20 @@ final class SyncService: SyncServiceProtocol, SyncServicePausableProtocol, Reach
             Log.debug("Set last sync at \(syncStatus.lastSyncedAt!)")
             userDefaults.set(syncStatus.lastSyncedAt, forKey: DropinApp.userDefaultsKeys.lastSyncedAt)
         } catch {
+            // Unsaved pulled changes are dropped: they'd be saved by the next unrelated save
+            await rollbackContext()
             assertNoBug(error)
             Log.error("SyncService: pull failed: \(error)")
         }
     }
-
-    /// Lets the main actor process other work (UI, events) every `pullYieldInterval` rows
-    private func yieldIfNeeded(_ index: Int) async {
-        guard index > 0, index.isMultiple(of: Self.pullYieldInterval) else { return }
-        await Task.yield()
-    }
-
-    /// One save per pulled table. A failure is logged like a failing row, the pull goes on
-    private func savePulled(_ table: String) async {
+    
+    /// One save per pulled table. A failure stops the pull: lastSyncedAt isn't moved, the next pull starts over
+    private func savePulled(_ table: String) async throws {
         do {
             try await saveContext()
         } catch {
-            assertNoBug(error)
             Log.error("SyncService: pull save failed for \(table): \(error)")
+            throw error
         }
     }
 

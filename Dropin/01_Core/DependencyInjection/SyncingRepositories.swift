@@ -25,10 +25,16 @@ final class SyncingPlaceRepository: PlaceRepository {
     func fetch(tagId: UUID) async throws -> [Place] { try await wrapped.fetch(tagId: tagId) }
     func fetch() async throws -> [Place] { try await wrapped.fetch() }
     func fetch(_ filter: PlaceFilter?) async throws -> [Place] { try await wrapped.fetch(filter) }
+    func count() async throws -> Int { try await wrapped.count() }
 
-    func create(_ place: Place) async throws {
-        try await wrapped.create(place)
+    func create(_ place: Place, shouldSave: Bool) async throws {
+        try await wrapped.create(place, shouldSave: shouldSave)
         sync.markPlaceDirty(place.id)
+    }
+
+    func create(_ places: [Place]) async throws {
+        try await wrapped.create(places)
+        sync.markPlacesDirty(places.map({ $0.id }))
     }
 
     func update(_ place: Place) async throws {
@@ -50,6 +56,12 @@ final class SyncingPlaceRepository: PlaceRepository {
         sync.markPlaceDirty(stamped.id)
     }
 
+    func upsert(_ places: [Place], shouldSave: Bool) async throws {
+        let stamped = places.map { $0.updated() }
+        try await wrapped.upsert(stamped, shouldSave: shouldSave)
+        sync.markPlacesDirty(stamped.map { $0.id })
+    }
+
     func upsert(_ place: Place, spaceId: UUID, shouldSave: Bool) async throws {
         let stamped = place.updated()
         try await wrapped.upsert(stamped, spaceId: spaceId, shouldSave: shouldSave)
@@ -59,6 +71,12 @@ final class SyncingPlaceRepository: PlaceRepository {
     func clearTable() async throws {
         try await wrapped.clearTable()
         // local-only: intentionally NOT calling sync.markDirty
+    }
+
+    func softDeleteAll(at deletedAt: Date) async throws -> [UUID] {
+        let ids = try await wrapped.softDeleteAll(at: deletedAt)
+        sync.markPlacesDirty(ids)
+        return ids
     }
 }
 
@@ -78,8 +96,8 @@ final class SyncingCategoryRepository: CategoryRepository {
     func fetchWithPlaceCount() async throws -> [(Category, Int)] { try await wrapped.fetchWithPlaceCount() }
     func fetch(_ id: UUID) async throws -> Category { try await wrapped.fetch(id) }
     
-    func create(_ category: Category) async throws {
-        try await wrapped.create(category)
+    func create(_ category: Category, shouldSave: Bool) async throws {
+        try await wrapped.create(category, shouldSave: shouldSave)
         sync.markCategoryDirty(category.id)
     }
     
@@ -102,6 +120,12 @@ final class SyncingCategoryRepository: CategoryRepository {
         sync.markCategoryDirty(stamped.id)
     }
 
+    func upsert(_ categories: [Category], shouldSave: Bool) async throws {
+        let stamped = categories.map { $0.updated() }
+        try await wrapped.upsert(stamped, shouldSave: shouldSave)
+        sync.markCategoriesDirty(stamped.map { $0.id })
+    }
+
     func upsert(_ category: Category, spaceId: UUID, shouldSave: Bool) async throws {
         let stamped = category.updated()
         try await wrapped.upsert(stamped, spaceId: spaceId, shouldSave: shouldSave)
@@ -111,6 +135,12 @@ final class SyncingCategoryRepository: CategoryRepository {
     func clearTable() async throws {
         try await wrapped.clearTable()
         // local-only: intentionally NOT calling sync.markDirty
+    }
+    
+    func softDeleteAll(at deletedAt: Date) async throws -> [UUID] {
+        let ids = try await wrapped.softDeleteAll(at: deletedAt)
+        sync.markCategoriesDirty(ids)
+        return ids
     }
 }
 
@@ -231,9 +261,21 @@ final class SyncingSpaceRepository: SpaceRepository {
         sync.markSpaceDirty(stamped.id)
     }
 
+    func upsert(_ spaces: [Space], shouldSave: Bool) async throws {
+        let stamped = spaces.map { $0.updated() }
+        try await wrapped.upsert(stamped, shouldSave: shouldSave)
+        sync.markSpacesDirty(stamped.map { $0.id })
+    }
+
     func clearTable() async throws {
         try await wrapped.clearTable()
         // local-only: intentionally NOT calling sync.markDirty
+    }
+    
+    func softDeleteAll(at deletedAt: Date) async throws -> [UUID] {
+        let ids = try await wrapped.softDeleteAll(at: deletedAt)
+        sync.markSpacesDirty(ids)
+        return ids
     }
 }
 
@@ -252,9 +294,9 @@ final class SyncingTagRepository: TagRepository {
     func fetch() async throws -> [Tag] { try await wrapped.fetch() }
     func fetchWithPlaceCount() async throws -> [(Tag, Int)] { try await wrapped.fetchWithPlaceCount() }
     func fetch(_ id: UUID) async throws -> Tag { try await wrapped.fetch(id) }
-    
-    func create(_ tag: Tag) async throws {
-        try await wrapped.create(tag)
+
+    func create(_ tag: Tag, shouldSave: Bool) async throws {
+        try await wrapped.create(tag, shouldSave: shouldSave)
         sync.markTagDirty(tag.id)
     }
     
@@ -277,6 +319,12 @@ final class SyncingTagRepository: TagRepository {
         sync.markTagDirty(stamped.id)
     }
 
+    func upsert(_ tags: [Tag], shouldSave: Bool) async throws {
+        let stamped = tags.map { $0.updated() }
+        try await wrapped.upsert(stamped, shouldSave: shouldSave)
+        sync.markTagsDirty(stamped.map { $0.id })
+    }
+
     func upsert(_ tag: Tag, spaceId: UUID, shouldSave: Bool) async throws {
         let stamped = tag.updated()
         try await wrapped.upsert(stamped, spaceId: spaceId, shouldSave: shouldSave)
@@ -286,5 +334,11 @@ final class SyncingTagRepository: TagRepository {
     func clearTable() async throws {
         try await wrapped.clearTable()
         // local-only: intentionally NOT calling sync.markDirty
+    }
+    
+    func softDeleteAll(at deletedAt: Date) async throws -> [UUID] {
+        let ids = try await wrapped.softDeleteAll(at: deletedAt)
+        sync.markTagsDirty(ids)
+        return ids
     }
 }

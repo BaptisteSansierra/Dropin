@@ -24,7 +24,12 @@ final class SupabaseCategoryRepository: RemoteCategoryRepository {
     func upsert(_ category: Category) async throws {
         let userId = try await auth.requireUserId()
         let dto = SupabaseCategoryDTO(from: category, userId: userId)
-        try await client.from("categories").upsert(dto, onConflict: "id").execute()
+        if category.isActive {
+            try await client.from("categories").upsert(dto, onConflict: "id").execute()
+        } else {
+            // Deletion: update only. A category deleted before it ever reached the server
+            try await client.from("categories").update(dto).eq("id", value: dto.id).execute()
+        }
     }
 
     func fetch(updatedAfter date: Date, excludeDeleted: Bool) async throws -> [Category] {

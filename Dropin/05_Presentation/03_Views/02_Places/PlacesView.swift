@@ -105,6 +105,9 @@ struct PlacesView: View {
                     await reloadPlaces()
                 }
             }
+            .onChange(of: viewModel.locationManager.lastKnownLocation) { _, position in
+                viewModel.userMoved(to: position)
+            }
         }
         .onReceive(actionBus.actionPublisher) { handleAction($0) }
         .task {

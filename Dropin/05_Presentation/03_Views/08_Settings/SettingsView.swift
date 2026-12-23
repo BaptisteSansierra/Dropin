@@ -59,9 +59,6 @@ struct SettingsView: View {
             .overlay(content: deleteDatabaseOverlay)
         }
         .alertError(error: $viewModel.genericError)
-        .task {
-            await viewModel.countPlaces()
-        }
     }
     
     // MARK: - subviews
@@ -77,6 +74,9 @@ struct SettingsView: View {
                           action: {
                 viewModel.signIn()
             })
+        }
+        .task {
+            await viewModel.countPlaces()
         }
     }
     

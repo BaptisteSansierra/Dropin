@@ -15,7 +15,7 @@ struct CreateCategory {
         self.repository = repository
     }
     
-    func callAsFunction(_ category: Category) async throws {
+    func callAsFunction(_ category: Category, shouldSave: Bool = true) async throws {
         let category = category.trimmingName()
         guard !category.name.isEmpty else {
             throw DomainError.Category.missingName
@@ -32,6 +32,6 @@ struct CreateCategory {
         if !category.color.isValidHexaColor {
             throw DomainError.Category.invalidColor
         }
-        return try await repository.create(category)
+        return try await repository.create(category, shouldSave: shouldSave)
     }
 }

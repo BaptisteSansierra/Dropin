@@ -15,5 +15,7 @@ protocol SpaceRepository {
     func fetch() async throws -> [Space]
     func fetch(_ id: UUID) async throws -> Space
     func upsert(_ space: Space, shouldSave: Bool) async throws
+    func upsert(_ spaces: [Space], shouldSave: Bool) async throws
     func clearTable() async throws
+    func softDeleteAll(at deletedAt: Date) async throws -> [UUID]
 }

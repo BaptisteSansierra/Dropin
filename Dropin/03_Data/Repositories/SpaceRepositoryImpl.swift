@@ -43,14 +43,9 @@ public final class SpaceRepositoryImpl: SpaceRepository {
         model.updatedAt = space.updatedAt
         try modelContext.save()
     }
-
+    
     func fetch() async throws -> [Space] {
-        let predicate: Predicate<SpaceRecord>? = nil
-        let desc = FetchDescriptor<SpaceRecord>(predicate: predicate,
-                                                sortBy: [SortDescriptor(\SpaceRecord.name),
-                                                         SortDescriptor(\SpaceRecord.createdAt)])
-        let sdSpaces = try modelContext.fetch(desc)
-        return sdSpaces.map { SpaceMapper.toDomain($0) }
+        return try await fetchRecords().map { SpaceMapper.toDomain($0) }
     }
 
     func fetch(_ id: UUID) async throws -> Space {
@@ -81,12 +76,63 @@ public final class SpaceRepositoryImpl: SpaceRepository {
         }
     }
 
+    func upsert(_ spaces: [Space], shouldSave: Bool) async throws {
+        // Duplicated identifiers keep the first record instead of crashing
+        var existing = Dictionary(try await fetchRecords().map({ ($0.identifier, $0) }),
+                                  uniquingKeysWith: { first, _ in first })
+        for space in spaces {
+            if let record = existing[space.id] {
+                // Already deleted on both sides: nothing to change
+                if record.deletedAt != nil && space.deletedAt != nil { continue }
+                // Update
+                record.name      = space.name
+                record.color     = space.color
+                record.icon      = space.icon
+                record.updatedAt = space.updatedAt
+                record.deletedAt = space.deletedAt
+            } else if space.deletedAt == nil {
+                // Insert
+                let sdSpace = SpaceMapper.toData(space)
+                modelContext.insert(sdSpace)
+                // The same id twice in `spaces`: the second one updates this record
+                existing[space.id] = sdSpace
+            } else {
+                // Tombstone for a space we never had locally: nothing to do.
+                continue
+            }
+        }
+        if shouldSave {
+            try modelContext.save()
+        }
+    }
+
     func clearTable() async throws {
         try modelContext.delete(model: SpaceRecord.self)
         try modelContext.save()
     }
+    
+    func softDeleteAll(at deletedAt: Date) async throws -> [UUID] {
+        // Already deleted ones are left as is: not stamped nor pushed again
+        let items = try await fetchRecords().filter { $0.deletedAt == nil }
+        var ids: [UUID] = []
+        for item in items {
+            item.deletedAt = deletedAt
+            item.updatedAt = deletedAt
+            ids.append(item.identifier)
+        }
+        try modelContext.save()
+        return ids
+    }
 
     // MARK: private methods
+    private func fetchRecords() async throws -> [SpaceRecord] {
+        let predicate: Predicate<SpaceRecord>? = nil
+        let desc = FetchDescriptor<SpaceRecord>(predicate: predicate,
+                                                sortBy: [SortDescriptor(\SpaceRecord.name),
+                                                         SortDescriptor(\SpaceRecord.createdAt)])
+        return try modelContext.fetch(desc)
+    }
+
     private func retrieveSpace(domainSpace: Space) async throws -> SpaceRecord {
         try await retrieveSpace(spaceId: domainSpace.id)
     }

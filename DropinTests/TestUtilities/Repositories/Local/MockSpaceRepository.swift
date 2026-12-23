@@ -55,4 +55,14 @@ final class MockSpaceRepository: SpaceRepository {
     func clearTable() async throws {
         spaces.removeAll()
     }
+
+    func softDeleteAll(at deletedAt: Date) async throws -> [UUID] {
+        var ids: [UUID] = []
+        for index in spaces.indices where spaces[index].isActive {
+            spaces[index].deletedAt = deletedAt
+            spaces[index].updatedAt = deletedAt
+            ids.append(spaces[index].id)
+        }
+        return ids
+    }
 }

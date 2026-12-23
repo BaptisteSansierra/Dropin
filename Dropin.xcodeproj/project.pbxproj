@@ -54,17 +54,29 @@
 		4D42C7DA2E390E4900B50940 /* Exceptions for "Dropin" folder in "Dropin" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				"01_Core/Extensions/CLLocationCoordinate2D+Equatable.swift",
 				Info.plist,
 			);
 			target = 4D42C7392E2BFAFF00B50940 /* Dropin */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
+/* Begin PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
+		4D23041630D57E3400986EE4 /* Exceptions for "Dropin" folder in "Copy Bundle Resources" phase from "Dropin" target */ = {
+			isa = PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet;
+			buildPhase = 4D42C7382E2BFAFF00B50940 /* Resources */;
+			membershipExceptions = (
+				"01_Core/Extensions/CLLocationCoordinate2D+Equatable.swift",
+			);
+		};
+/* End PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		4D42C73C2E2BFAFF00B50940 /* Dropin */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				4D42C7DA2E390E4900B50940 /* Exceptions for "Dropin" folder in "Dropin" target */,
+				4D23041630D57E3400986EE4 /* Exceptions for "Dropin" folder in "Copy Bundle Resources" phase from "Dropin" target */,
 			);
 			path = Dropin;
 			sourceTree = "<group>";
@@ -569,7 +581,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 9;
+				CURRENT_PROJECT_VERSION = 10;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = "";
@@ -627,7 +639,7 @@
 				CODE_SIGN_IDENTITY = "Apple Distribution";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 9;
+				CURRENT_PROJECT_VERSION = 10;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = "";
@@ -887,6 +899,8 @@
 				kind = upToNextMajorVersion;
 				minimumVersion = 2.5.1;
 			};
+			traits = (
+			);
 		};
 		4D90AA7F2F432643003614A2 /* XCRemoteSwiftPackageReference "NoFlyZone" */ = {
 			isa = XCRemoteSwiftPackageReference;

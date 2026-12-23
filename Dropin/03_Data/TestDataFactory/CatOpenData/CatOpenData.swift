@@ -22,7 +22,8 @@ final class CatOpenData {
     private let placeRepository: PlaceRepository
     private let tagRepository: TagRepository
     private let groupRepository: CategoryRepository
-    
+    private let generalRepository: GeneralRepository
+
     init(modelContext: ModelContext) throws {
         guard let url = URL(string: "https://opendata.amb.cat/equipaments/search") else {
             throw URLError(.unknown)
@@ -32,6 +33,7 @@ final class CatOpenData {
         placeRepository = PlaceRepositoryImpl(modelContext: modelContext, spaceContext: spaceContext)
         tagRepository = TagRepositoryImpl(modelContext: modelContext, spaceContext: spaceContext)
         groupRepository = CategoryRepositoryImpl(modelContext: modelContext, spaceContext: spaceContext)
+        generalRepository = GeneralRepositoryImpl(modelContext: modelContext)
     }
     
     func load() async throws {
@@ -128,8 +130,8 @@ final class CatOpenData {
                     category = categories[idx]
                 } else {
                     let g = Category(name: item.tipusEntitat,
-                                        color: Color.random().hex,
-                                        icon: .sf("lock.open.fill"))
+                                     color: Color.random().hex,
+                                     icon: .sf("lock.open.fill"))
                     categories.append(g)
                     category = g
                 }
@@ -156,29 +158,29 @@ final class CatOpenData {
             }
             // Create place
             let place = Place(id: UUID(),
-                                    name: item.titol,
-                                    coordinates: item.coords,
-                                    address: item.address,
-                                    tags: placeTags,
-                                    category: category)
+                              name: item.titol,
+                              coordinates: item.coords,
+                              address: item.address,
+                              tags: placeTags,
+                              category: category)
             places.append(place)
         }
         
         do {
             for category in categories {
-                try await groupRepository.create(category)
+                try await groupRepository.create(category, shouldSave: false)
             }
             for tag in tags {
-                try await tagRepository.create(tag)
+                try await tagRepository.create(tag, shouldSave: false)
             }
             for place in places {
-                try await placeRepository.create(place)
+                try await placeRepository.create(place, shouldSave: false)
             }
             Log.debug("\(categories.count) Groups created")
             Log.debug("\(tags.count) Tags created")
             Log.debug("\(places.count) Places created")
             
-            
+            try await generalRepository.save()
             
             let backPlaces = try await placeRepository.fetch()
             Log.debug("Places from database = \(backPlaces.count)")

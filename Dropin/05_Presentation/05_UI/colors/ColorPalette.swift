@@ -51,7 +51,11 @@ enum ColorPalette {
               saturation: .random(in: saturationRange),
               brightness: brightness)
     }
-    
+
+    static func randomString() -> String {
+        random().hex
+    }
+
     static func random(around family: HueFamily) -> Color {
         let familySpread: Double = 0.03
         var hue = family.center + .random(in: -familySpread...familySpread)

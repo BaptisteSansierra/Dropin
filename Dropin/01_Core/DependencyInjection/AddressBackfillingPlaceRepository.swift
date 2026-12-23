@@ -19,11 +19,17 @@ final class AddressBackfillingPlaceRepository: PlaceRepository {
     }
 
     func exists(_ place: Place) async throws -> Bool { try await wrapped.exists(place) }
-    func create(_ place: Place) async throws { try await wrapped.create(place) }
+    func create(_ place: Place, shouldSave: Bool) async throws { try await wrapped.create(place, shouldSave: shouldSave) }
+    func create(_ places: [Place]) async throws { try await wrapped.create(places) }
     func update(_ place: Place) async throws { try await wrapped.update(place) }
     func upsert(_ place: Place, shouldSave: Bool) async throws { try await wrapped.upsert(place, shouldSave: shouldSave) }
+    func upsert(_ places: [Place], shouldSave: Bool) async throws {
+        try await wrapped.upsert(places, shouldSave: shouldSave)
+    }
     func upsert(_ place: Place, spaceId: UUID, shouldSave: Bool) async throws { try await wrapped.upsert(place, spaceId: spaceId, shouldSave: shouldSave) }
     func clearTable() async throws { try await wrapped.clearTable() }
+    func softDeleteAll(at deletedAt: Date) async throws -> [UUID] { try await wrapped.softDeleteAll(at: deletedAt) }
+    func count() async throws -> Int { try await wrapped.count() }
 
     func fetch(_ id: UUID) async throws -> Place {
         let place = try await wrapped.fetch(id)

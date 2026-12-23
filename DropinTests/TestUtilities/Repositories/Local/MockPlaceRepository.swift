@@ -93,4 +93,22 @@ final class MockPlaceRepository: PlaceRepository {
     func clearTable() async throws {
         places.removeAll()
     }
+
+    func count() async throws -> Int {
+        places.filter(\.isActive).count
+    }
+
+    func softDeleteAll(at deletedAt: Date) async throws -> [UUID] {
+        var ids: [UUID] = []
+        for index in places.indices where places[index].isActive {
+            places[index].deletedAt = deletedAt
+            places[index].updatedAt = deletedAt
+            ids.append(places[index].id)
+        }
+        return ids
+    }
+
+    func create(_ places: [Place]) async throws {
+        self.places.append(contentsOf: places)
+    }
 }

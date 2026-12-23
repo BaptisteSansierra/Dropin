@@ -87,4 +87,14 @@ final class MockCategoryRepository: CategoryRepository {
     func clearTable() async throws {
         categories.removeAll()
     }
+
+    func softDeleteAll(at deletedAt: Date) async throws -> [UUID] {
+        var ids: [UUID] = []
+        for index in categories.indices where categories[index].isActive {
+            categories[index].deletedAt = deletedAt
+            categories[index].updatedAt = deletedAt
+            ids.append(categories[index].id)
+        }
+        return ids
+    }
 }

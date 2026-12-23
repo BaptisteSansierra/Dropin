@@ -25,18 +25,12 @@ extension PlaceSortPolicy {
                     return p1.createdAt.compare(p2.createdAt) == .orderedAscending
                 }
             case .distance:
-                return places.sorted { p1, p2 in
-                    guard let userPosition = userPosition else {
-                        if p1.name.compare(p2.name) == .orderedSame {
-                            return p1.createdAt.compare(p2.createdAt) == .orderedAscending
-                        }
-                        return p1.name.compare(p2.name) == .orderedAscending
-                    }
-                    let d1 = userPosition.distance(to: p1.coordinates)
-                    let d2 = userPosition.distance(to: p2.coordinates)
-                    return d1 < d2
-                }
+                guard let userPosition else { return PlaceSortPolicy.alphabetically.apply(places, userPosition: nil) }
+                let origin = CLLocation(latitude: userPosition.latitude, longitude: userPosition.longitude)
+                return places
+                    .map { ($0, origin.distance(from: CLLocation(latitude: $0.coordinates.latitude, longitude: $0.coordinates.longitude))) }
+                    .sorted { $0.1 < $1.1 }
+                    .map(\.0)
         }
-
     }
 }

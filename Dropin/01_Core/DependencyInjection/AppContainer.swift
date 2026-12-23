@@ -488,7 +488,7 @@ final class AppContainer {
                                    isGuest: { [weak self] in self?.isGuest ?? false },
                                    showingProfile: showingProfile,
                                    onSignIn: { [weak self] in Task { await self?.leaveGuestMode() } },
-                                   fetchPlaces: FetchPlaces(repository: placeRepository))
+                                   countPlaces: CountPlaces(repository: placeRepository))
         return SideMenuView(viewModel: vm,
                             showingSideMenu: showingSideMenu,
                             currentSideMenuContext: currentSideMenuContext)
@@ -796,6 +796,7 @@ final class AppContainer {
                                    coordinator: settingsCoordinator,
                                    importPresenter: importPresenter,
                                    fetchPlaces: FetchPlaces(repository: placeRepository),
+                                   countPlaces: CountPlaces(repository: placeRepository),
                                    fetchCategories: FetchCategories(repository: categoryRepository),
                                    fetchTags: FetchTags(repository: tagRepository),
                                    deleteLibrary: DeleteLibrary(generalRepository: generalRepository,

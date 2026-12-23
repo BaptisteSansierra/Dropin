@@ -342,6 +342,19 @@ import TipKit
                 }
             }
         }
+        // Create data from Michelin database
+        // https://github.com/ngshiheng/michelin-my-maps/blob/main/data/michelin_my_maps.csv
+        if false {
+            Task {
+                do {
+                    Log.info("Load Michelin data")
+                    let importer = try MichelinImporter(modelContext: modelContainer.mainContext)
+                    try await importer.load()
+                } catch {
+                    fatalError("Error while getting dummy Michelin data: \(error)")
+                }
+            }
+        }
     }
     #endif
 

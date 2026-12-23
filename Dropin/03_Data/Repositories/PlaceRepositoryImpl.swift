@@ -28,15 +28,45 @@ public final class PlaceRepositoryImpl: PlaceRepository {
             return false
         }
     }
-    
-    func create(_ place: Place) async throws {
+
+    func create(_ places: [Place]) async throws {
+        let placeTuples = places.map({ (record: PlaceMapper.toData($0, spaceId: spaceContext.currentSpaceId), domain: $0) })
+        
+        // Duplicated identifiers (nothing makes them unique in the schema) keep the first record instead of crashing
+        let sdCategories = Dictionary(try await fetchCategoryRecords().map({ ($0.identifier, $0) }), uniquingKeysWith: { first, _ in first })
+        let sdTags = Dictionary(try await fetchTagRecords().map({ ($0.identifier, $0) }), uniquingKeysWith: { first, _ in first })
+        
+        for placeTuple in placeTuples {
+            // Insert before wiring relationships: assigning sdPlace.tags/category while it's
+            // still untracked by any ModelContext is unsafe.
+            modelContext.insert(placeTuple.record)
+
+            // Link to category
+            if let domainCategory = placeTuple.domain.category {
+                if let sdCategory = sdCategories[domainCategory.id] {
+                    placeTuple.record.category = sdCategory
+                } else {
+                    Log.error("couldn't find category \(domainCategory.name) for place \(placeTuple.record.name)")
+                }
+            }
+            
+            // Link to tags
+            let tagIds = placeTuple.domain.tags.map { $0.id }
+            placeTuple.record.tags = tagIds.compactMap({ sdTags[$0] })
+        }
+        try modelContext.save()
+    }
+
+    func create(_ place: Place, shouldSave: Bool) async throws {
         let sdPlace = PlaceMapper.toData(place, spaceId: spaceContext.currentSpaceId)
         // Insert before wiring relationships: assigning sdPlace.tags/category while it's
         // still untracked by any ModelContext is unsafe.
         modelContext.insert(sdPlace)
         try await linkTags(sdPlace: sdPlace, domainPlace: place)
         try await linkCategory(sdPlace: sdPlace, domainPlace: place)
-        try modelContext.save()
+        if shouldSave {
+            try modelContext.save()
+        }
     }
     
     /* hard delete not used
@@ -55,15 +85,9 @@ public final class PlaceRepositoryImpl: PlaceRepository {
     func fetch() async throws -> [Place] {
         return try await fetch(nil)
     }
-
+    
     func fetch(_ filter: PlaceFilter?) async throws -> [Place] {
-        // Fetching do not ignore soft deleted objects (deletedAt) as swift UI may still rely on one of them
-        let spaceId = spaceContext.currentSpaceId
-        let predicate = #Predicate<PlaceRecord> { $0.spaceId == spaceId }
-        let sorts: [SortDescriptor<PlaceRecord>] = [SortDescriptor<PlaceRecord>(\.createdAt), SortDescriptor<PlaceRecord>(\.name)]
-        let descriptor = FetchDescriptor<PlaceRecord>(predicate: predicate, sortBy: sorts)
-        let sdPlaces = try modelContext.fetch(descriptor)
-        let domainPlaces = sdPlaces.map { PlaceMapper.toDomain($0) }
+        let domainPlaces = try await fetchRecords().map { PlaceMapper.toDomain($0) }
         if let filter = filter, filter.isActive {
             return domainPlaces.filter { place in
                 filter.matches(place)
@@ -160,6 +184,58 @@ public final class PlaceRepositoryImpl: PlaceRepository {
         }
     }
 
+    func upsert(_ places: [Place], shouldSave: Bool) async throws {
+        // By id across all spaces, same as the single upsert (SyncService.pull)
+        // Duplicated identifiers keep the first record instead of crashing
+        var existing = Dictionary(try await fetchAllRecords().map({ ($0.identifier, $0) }),
+                                  uniquingKeysWith: { first, _ in first })
+        // Tags / categories fetched once, in the current space as linkTags / linkCategory
+        let sdTags = Dictionary(try await fetchTagRecords().map({ ($0.identifier, $0) }), uniquingKeysWith: { first, _ in first })
+        let sdCategories = Dictionary(try await fetchCategoryRecords().map({ ($0.identifier, $0) }), uniquingKeysWith: { first, _ in first })
+        for place in places {
+            if let record = existing[place.id] {
+                // Already deleted on both sides: nothing to change
+                if record.deletedAt != nil && place.deletedAt != nil { continue }
+                // Update
+                record.name = place.name
+                record.latitude = place.coordinates.latitude
+                record.longitude = place.coordinates.longitude
+                record.address = place.address
+                record.address2 = place.address2
+                record.icon = place.icon
+                record.rating = place.rating
+                record.phone = place.phone
+                record.email = place.email
+                record.url = place.url
+                record.notes = place.notes
+                record.updatedAt = place.updatedAt
+                link(record, to: place, tags: sdTags, categories: sdCategories)
+                record.deletedAt = place.deletedAt
+            } else if place.deletedAt == nil {
+                // Insert, in its own space when known (pulled), the current one otherwise.
+                // Tracked by the context before relationships are wired, same reason as create(_:)
+                let sdPlace = PlaceMapper.toData(place, spaceId: place.spaceId ?? spaceContext.currentSpaceId)
+                modelContext.insert(sdPlace)
+                link(sdPlace, to: place, tags: sdTags, categories: sdCategories)
+                // The same id twice in `places`: the second one updates this record
+                existing[place.id] = sdPlace
+            } else {
+                // Tombstone for a place we never had locally: nothing to do.
+                continue
+            }
+        }
+        if shouldSave {
+            try modelContext.save()
+        }
+    }
+
+    func count() async throws -> Int {
+        // Counted by SQLite: no record loaded
+        let spaceId = spaceContext.currentSpaceId
+        return try modelContext.fetchCount(FetchDescriptor<PlaceRecord>(
+            predicate: #Predicate { $0.spaceId == spaceId && $0.deletedAt == nil }))
+    }
+
     func clearTable() async throws {
         // Batch delete is more efficient but has a limitation, it can't honor relationship rules, may be fixed at some point ?...
         // try modelContext.delete(model: PlaceRecord.self)
@@ -168,8 +244,68 @@ public final class PlaceRepositoryImpl: PlaceRepository {
         for item in all { modelContext.delete(item) }
         try modelContext.save()
     }
+    
+    func softDeleteAll(at deletedAt: Date) async throws -> [UUID] {
+        // Every space. Already deleted ones are left as is: not stamped nor pushed again
+        let items = try await fetchAllRecords().filter { $0.deletedAt == nil }
+        var ids: [UUID] = []
+        for item in items {
+            item.deletedAt = deletedAt
+            item.updatedAt = deletedAt
+            ids.append(item.identifier)
+        }
+        try modelContext.save()
+        return ids
+    }
 
     // MARK: private methods
+    private func fetchAllRecords() async throws -> [PlaceRecord] {
+        // Every space, soft deleted ones included
+        try modelContext.fetch(FetchDescriptor<PlaceRecord>())
+    }
+
+    /// linkTags / linkCategory from records fetched once: no fetch per place.
+    /// Tags / category not found are dropped (deleted, tombstone skipped), only actual changes are written
+    private func link(_ sdPlace: PlaceRecord, to place: Place,
+                      tags sdTags: [UUID: TagRecord], categories sdCategories: [UUID: CategoryRecord]) {
+        let tags = Set(place.tags.map(\.id)).compactMap { sdTags[$0] }
+        if tags.count < place.tags.count {
+            Log.debug("link: place \(sdPlace.name) references \(place.tags.count - tags.count) tag(s) no longer available locally — dropping")
+        }
+        if Set(sdPlace.tags.map(\.identifier)) != Set(tags.map(\.identifier)) {
+            sdPlace.tags = tags
+        }
+        let category = place.category.flatMap { sdCategories[$0.id] }
+        if sdPlace.category?.identifier != category?.identifier {
+            sdPlace.category = category
+        }
+    }
+
+    private func fetchRecords() async throws -> [PlaceRecord] {
+        // Fetching do not ignore soft deleted objects (deletedAt) as swift UI may still rely on one of them
+        let spaceId = spaceContext.currentSpaceId
+        let predicate = #Predicate<PlaceRecord> { $0.spaceId == spaceId }
+        let sorts: [SortDescriptor<PlaceRecord>] = [SortDescriptor<PlaceRecord>(\.createdAt), SortDescriptor<PlaceRecord>(\.name)]
+        let descriptor = FetchDescriptor<PlaceRecord>(predicate: predicate, sortBy: sorts)
+        return try modelContext.fetch(descriptor)
+    }
+    
+    private func fetchTagRecords() async throws -> [TagRecord] {
+        // Fetching do not ignore soft deleted objects (deletedAt) as swift UI may still rely on one of them
+        let spaceId = spaceContext.currentSpaceId
+        let predicate = #Predicate<TagRecord> { $0.spaceId == spaceId }
+        let desc = FetchDescriptor<TagRecord>(predicate: predicate)
+        return try modelContext.fetch(desc)
+    }
+
+    private func fetchCategoryRecords() async throws -> [CategoryRecord] {
+        // Fetching do not ignore soft deleted objects (deletedAt) as swift UI may still rely on one of them
+        let spaceId = spaceContext.currentSpaceId
+        let predicate = #Predicate<CategoryRecord> { $0.spaceId == spaceId }
+        let desc = FetchDescriptor<CategoryRecord>(predicate: predicate)
+        return try modelContext.fetch(desc)
+    }
+
     private func retrievePlace(domainPlace: Place) async throws -> PlaceRecord {
         return try await retrievePlace(uuid: domainPlace.id)
     }

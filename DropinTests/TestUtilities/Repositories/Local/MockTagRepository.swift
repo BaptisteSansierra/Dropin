@@ -81,4 +81,14 @@ final class MockTagRepository: TagRepository {
     func clearTable() async throws {
         tags.removeAll()
     }
+
+    func softDeleteAll(at deletedAt: Date) async throws -> [UUID] {
+        var ids: [UUID] = []
+        for index in tags.indices where tags[index].isActive {
+            tags[index].deletedAt = deletedAt
+            tags[index].updatedAt = deletedAt
+            ids.append(tags[index].id)
+        }
+        return ids
+    }
 }

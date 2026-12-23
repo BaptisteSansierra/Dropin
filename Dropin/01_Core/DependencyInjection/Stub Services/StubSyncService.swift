@@ -21,6 +21,10 @@ final class StubSyncService: SyncServiceProtocol, SyncServicePausableProtocol {
     func markSpaceDirty(_ id: UUID) {}
     func markImagesChanged() {}
     func markProfileDirty() {}
+    func markPlacesDirty(_ ids: [UUID]) {}
+    func markCategoriesDirty(_ ids: [UUID]) {}
+    func markTagsDirty(_ ids: [UUID]) {}
+    func markSpacesDirty(_ ids: [UUID]) {}
     func syncAll() async {}
     func start() {}
     func stop() async {}

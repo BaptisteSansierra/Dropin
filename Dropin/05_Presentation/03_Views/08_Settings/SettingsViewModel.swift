@@ -21,6 +21,7 @@ import SwiftUI
     
     @ObservationIgnored private var appContainer: AppContainer
     @ObservationIgnored private var fetchPlaces: FetchPlaces
+    @ObservationIgnored private var countPlaces: CountPlaces
     @ObservationIgnored private var fetchCategories: FetchCategories
     @ObservationIgnored private var fetchTags: FetchTags
     @ObservationIgnored private var importPresenter: ImportPresenter
@@ -33,6 +34,7 @@ import SwiftUI
          coordinator: SettingsCoordinator,
          importPresenter: ImportPresenter,
          fetchPlaces: FetchPlaces,
+         countPlaces: CountPlaces,
          fetchCategories: FetchCategories,
          fetchTags: FetchTags,
          deleteLibrary: DeleteLibrary,
@@ -43,6 +45,7 @@ import SwiftUI
         self.coordinator = coordinator
         self.importPresenter = importPresenter
         self.fetchPlaces = fetchPlaces
+        self.countPlaces = countPlaces
         self.fetchCategories = fetchCategories
         self.fetchTags = fetchTags
         self.deleteLibrary = deleteLibrary
@@ -85,7 +88,7 @@ import SwiftUI
     
     func countPlaces() async {
         do {
-            nPlaces = try await fetchPlaces().count
+            nPlaces = try await countPlaces()
         } catch { /*Silent*/ }
     }
     

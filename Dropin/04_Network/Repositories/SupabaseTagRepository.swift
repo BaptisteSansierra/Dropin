@@ -24,7 +24,12 @@ final class SupabaseTagRepository: RemoteTagRepository {
     func upsert(_ tag: Tag) async throws {
         let userId = try await auth.requireUserId()
         let dto = SupabaseTagDTO(from: tag, userId: userId)
-        try await client.from("tags").upsert(dto, onConflict: "id").execute()
+        if tag.isActive {
+            try await client.from("tags").upsert(dto, onConflict: "id").execute()
+        } else {
+            // Deletion: update only. A tag deleted before it ever reached the server
+            try await client.from("tags").update(dto).eq("id", value: dto.id).execute()
+        }
     }
 
     func fetch(updatedAfter date: Date, excludeDeleted: Bool) async throws -> [Tag] {

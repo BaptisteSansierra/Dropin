@@ -24,7 +24,12 @@ final class SupabaseSpaceRepository: RemoteSpaceRepository {
     func upsert(_ space: Space) async throws {
         _ = try await auth.requireUserId()
         let dto = SupabaseSpaceDTO(from: space)
-        try await client.from("spaces").upsert(dto, onConflict: "id").execute()
+        if space.isActive {
+            try await client.from("spaces").upsert(dto, onConflict: "id").execute()
+        } else {
+            // Deletion: update only. A space deleted before it ever reached the server
+            try await client.from("spaces").update(dto).eq("id", value: dto.id).execute()
+        }
     }
 
     func fetch(updatedAfter date: Date, excludeDeleted: Bool) async throws -> [Space] {

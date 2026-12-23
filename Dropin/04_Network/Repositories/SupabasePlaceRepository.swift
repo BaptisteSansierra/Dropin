@@ -25,7 +25,12 @@ final class SupabasePlaceRepository: RemotePlaceRepository {
         let userId = try await auth.requireUserId()
         let dto = SupabasePlaceDTO(from: place, userId: userId)
         //Log.debug("UPSERT PLACE DTO with GROUP:\(dto.categoryId)")
-        try await client.from("places").upsert(dto, onConflict: "id").execute()
+        if place.isActive {
+            try await client.from("places").upsert(dto, onConflict: "id").execute()
+        } else {
+            // Deletion: update only. A place deleted before it ever reached the server
+            try await client.from("places").update(dto).eq("id", value: dto.id).execute()
+        }
         //let confirmObj = try await fetch(placeId: dto.id)
         //Log.debug("UPTODATE PLACE with GROUP:\(confirmObj?.category?.id)")
     }

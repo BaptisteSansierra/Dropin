@@ -16,7 +16,7 @@ import SwiftUI
     @ObservationIgnored var showingProfile: Binding<Bool>
 
     @ObservationIgnored private let profileService: any ProfileServiceProtocol
-    @ObservationIgnored private var fetchPlaces: FetchPlaces
+    @ObservationIgnored private var countPlaces: CountPlaces
     /// Read live (not captured at init): the observed auth state drives the header
     @ObservationIgnored private let isGuestProvider: () -> Bool
     @ObservationIgnored private let onSignIn: () -> Void
@@ -27,12 +27,12 @@ import SwiftUI
          isGuest: @escaping () -> Bool,
          showingProfile: Binding<Bool>,
          onSignIn: @escaping () -> Void,
-         fetchPlaces: FetchPlaces) {
+         countPlaces: CountPlaces) {
         self.profileService = profileService
         self.isGuestProvider = isGuest
         self.showingProfile = showingProfile
         self.onSignIn = onSignIn
-        self.fetchPlaces = fetchPlaces
+        self.countPlaces = countPlaces
     }
 
     var profile: Profile? { profileService.profile }
@@ -62,7 +62,7 @@ import SwiftUI
 
     func countPlaces() async {
         do {
-            nPlaces = try await fetchPlaces().count
+            nPlaces = try await countPlaces()
         } catch { /*Silent*/ }        
     }
 

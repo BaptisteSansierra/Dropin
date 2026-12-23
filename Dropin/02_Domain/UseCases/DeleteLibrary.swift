@@ -29,32 +29,23 @@ struct DeleteLibrary {
 
     func callAsFunction() async throws {
         let deleteAt = Date.now
-        let upsertSpace = UpsertSpace(repository: spaceRepository)
-        let upsertPlace = UpsertPlace(repository: placeRepository)
-        let upsertCategory = UpsertCategory(repository: categoryRepository)
-        let upsertTag = UpsertTag(repository: tagRepository)
-        let saveContext = SaveContext(repository: generalRepository)
 
-        // Soft delete everything in current space
+        // Soft delete everything, in every space, one bulk write per table (each repository saves its own)
         do {
-            for tag in try await tagRepository.fetch() where tag.isActive {
-                try await upsertTag(tag.deleted(deletedAt: deleteAt), shouldSave: false)
-            }
-            for category in try await categoryRepository.fetch() where category.isActive {
-                try await upsertCategory(category.deleted(deletedAt: deleteAt), shouldSave: false)
-            }
-            for place in try await placeRepository.fetch() where place.isActive {
-                try await upsertPlace(place.deleted(deletedAt: deleteAt), shouldSave: false)
-            }
-            for space in try await spaceRepository.fetch() where space.isActive {
-                try await upsertSpace(space.deleted(deletedAt: deleteAt), shouldSave: false)
-            }
+            Log.debug("initiate delete library")
+            let tags = try await tagRepository.softDeleteAll(at: deleteAt)
+            let categories = try await categoryRepository.softDeleteAll(at: deleteAt)
+            let places = try await placeRepository.softDeleteAll(at: deleteAt)
+            let spaces = try await spaceRepository.softDeleteAll(at: deleteAt)
+            Log.debug(" - tags : \(tags.count)")
+            Log.debug(" - categories : \(categories.count)")
+            Log.debug(" - places : \(places.count)")
+            Log.debug(" - spaces : \(spaces.count)")
         } catch {
-            // In case anything fails, restore it all instead of getting half the job done and not commited to disk
+            // The failing table isn't saved: drop its pending changes. Tables already saved stay deleted
             let rollbackContext = RollbackContext(repository: generalRepository)
             await rollbackContext()
             throw error
         }
-        try await saveContext()
     }
 }

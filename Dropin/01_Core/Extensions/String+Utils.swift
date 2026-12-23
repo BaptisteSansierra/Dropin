@@ -67,4 +67,9 @@ extension String {
         }
         return CLLocationCoordinate2D(latitude: lat, longitude: lon)
     }
+    
+    var removingSurroundingQuotes: String {
+        guard count >= 2, first == "\"", last == "\"" else { return self }
+        return String(dropFirst().dropLast())
+    }
 }
